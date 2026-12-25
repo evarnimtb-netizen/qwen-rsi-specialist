@@ -1,0 +1,38 @@
+# Large model weights & LoRA checkpoints (hosted on Hugging Face, not GitHub)
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.tar.gz
+*.tgz
+*.zip
+
+# Python caches & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Jupyter / Colab checkpoints
+.ipynb_checkpoints/
+
+# Release staging & temporary/scratch directories
+release_v1/staged*/
+tmp/
+.tmp/
+scratch/
+*.tmp
+
+# OS metadata, secrets & logs
+.DS_Store
+.env
+.env.*
+*.log
+STOP_NOW.flag

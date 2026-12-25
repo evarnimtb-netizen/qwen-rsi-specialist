@@ -1,0 +1,102 @@
+# Zero-Egress Client-VPC Docker Compose Stack (AV-17 / Track 2 Regulated Deployment)
+# - Runs on an internal-only Docker network (`internal: true`) with ZERO outbound internet access.
+# - Mounts Qwen/Qwen3-8B base weights, both LoRA adapters, and eval_readonly strictly read-only (`:ro`).
+# - Reads RSI_API_KEY strictly from host environment (never hardcoded).
+#
+# Pre-requisite: Pre-stage Apache-2.0 Qwen/Qwen3-8B weights & LoRA adapters into ./vpc_models/
+#   ./vpc_models/base/Qwen3-8B/
+#   ./vpc_models/adapters/critic/   (Qwen3-8B-RSI-Critic-v1 checkpoint-best)
+#   ./vpc_models/adapters/tech/     (Qwen3-8B-RSI-Tech-v1 checkpoint-best)
+
+services:
+  vllm-rsi:
+    build:
+      context: .
+      dockerfile: Dockerfile.vllm
+    container_name: qwen-rsi-vllm-vpc
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=4G
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      VLLM_DO_NOT_TRACK: "1"
+      MODEL_PATH: "/models/base/Qwen3-8B"
+      CRITIC_ADAPTER_PATH: "/models/adapters/critic"
+      TECH_ADAPTER_PATH: "/models/adapters/tech"
+    volumes:
+      - ./vpc_models/base:/models/base:ro
+      - ./vpc_models/adapters/critic:/models/adapters/critic:ro
+      - ./vpc_models/adapters/tech:/models/adapters/tech:ro
+    networks:
+      - vpc_internal
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  rsi-audit-api:
+    image: python:3.12-slim
+    container_name: qwen-rsi-audit-api
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256M
+    working_dir: /app
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      RSI_BACKEND: "openai_compat"
+      RSI_MODEL_ID: "lora-rsi-critic-v1"
+      RSI_UPSTREAM_URL: "http://vllm-rsi:8000/v1"
+      RSI_API_KEY: "${RSI_API_KEY:-}"
+    volumes:
+      - ../src:/app/src:ro
+      - ../commercial_kit:/app/commercial_kit:ro
+      - ../eval_readonly:/app/eval_readonly:ro
+      - ../PROVENANCE.json:/app/PROVENANCE.json:ro
+      - ../LICENSE:/app/LICENSE:ro
+    command:
+      - python3
+      - -m
+      - commercial_kit.api_server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --backend
+      - openai_compat
+      - --model-id
+      - lora-rsi-critic-v1
+      - --upstream-url
+      - http://vllm-rsi:8000/v1
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      vllm-rsi:
+        condition: service_healthy
+    networks:
+      - vpc_internal
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  vpc_internal:
+    driver: bridge
+    internal: true

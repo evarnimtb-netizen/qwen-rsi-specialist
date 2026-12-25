@@ -1,0 +1,51 @@
+# Zero-Egress Client-VPC Multi-LoRA vLLM Server for Qwen RSI Specialist (Apache 2.0)
+# Serves ONE shared Qwen/Qwen3-8B base model with BOTH LoRA adapters mounted read-only:
+#   - lora-rsi-critic-v1 (/models/adapters/critic)
+#   - lora-rsi-tech-v1   (/models/adapters/tech)
+# Fits comfortably on a single client NVIDIA L4 (24 GB) or A10G/A100 GPU with zero outbound internet.
+
+FROM vllm/vllm-openai:v0.11.0
+
+LABEL org.opencontainers.image.title="qwen-rsi-specialist-vllm-vpc"
+LABEL org.opencontainers.image.license="Apache-2.0"
+LABEL org.opencontainers.image.description="Zero-egress multi-LoRA vLLM container serving Qwen/Qwen3-8B + RSI Critic & Tech adapters"
+
+# Create unprivileged non-root user for hardened VPC execution
+RUN useradd --create-home --shell /bin/bash --uid 10001 rsi \
+    && mkdir -p /models/base /models/adapters/critic /models/adapters/tech /tmp/vllm_cache \
+    && chown -R rsi:rsi /models /tmp/vllm_cache
+
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    VLLM_DO_NOT_TRACK=1 \
+    DO_NOT_TRACK=1 \
+    XDG_CACHE_HOME=/tmp/vllm_cache \
+    MODEL_PATH=/models/base/Qwen3-8B \
+    SERVED_MODEL_NAME=Qwen/Qwen3-8B \
+    CRITIC_ADAPTER_PATH=/models/adapters/critic \
+    TECH_ADAPTER_PATH=/models/adapters/tech \
+    MAX_MODEL_LEN=4096 \
+    GPU_MEMORY_UTILIZATION=0.88
+
+USER rsi
+WORKDIR /home/rsi
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)" || exit 1
+
+ENTRYPOINT ["/bin/bash", "-c"]
+CMD ["exec python3 -m vllm.entrypoints.openai.api_server \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --model \"${MODEL_PATH}\" \
+    --served-model-name \"${SERVED_MODEL_NAME}\" \
+    --quantization bitsandbytes \
+    --load-format bitsandbytes \
+    --dtype bfloat16 \
+    --max-model-len \"${MAX_MODEL_LEN}\" \
+    --gpu-memory-utilization \"${GPU_MEMORY_UTILIZATION}\" \
+    --enable-lora \
+    --max-lora-rank 32 \
+    --lora-modules lora-rsi-critic-v1=\"${CRITIC_ADAPTER_PATH}\" lora-rsi-tech-v1=\"${TECH_ADAPTER_PATH}\""]

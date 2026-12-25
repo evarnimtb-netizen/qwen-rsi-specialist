@@ -1,0 +1,16 @@
+{
+  "run_id": "v2_great_20261224_171119",
+  "mode": "V2_GREAT_ALL_IN_ONE_L4",
+  "hardware_profile": "colab_l4_24gb",
+  "gpu": "NVIDIA L4, 23034 MiB",
+  "base_model_id": "Qwen/Qwen3-8B",
+  "state": "COMPLETED",
+  "live_harvest_ledger": "/content/drive/MyDrive/qwen_rsi_specialist/ledger/live_harvest_v2.jsonl",
+  "verified_dataset_dir": "/content/drive/MyDrive/qwen_rsi_specialist/datasets/verified_v2",
+  "sft_checkpoint": "/content/drive/MyDrive/qwen_rsi_specialist/checkpoints/v2_great_20261224_171119_sft/checkpoint-best",
+  "dpo_checkpoint": "/content/drive/MyDrive/qwen_rsi_specialist/checkpoints/v2_great_20261224_171119_dpo/checkpoint-best",
+  "verdict": "GREEN",
+  "elapsed_hours": 1.2432,
+  "est_cu_spent": 5.5942,
+  "finished_at_utc": "2026-12-24T18:27:29Z"
+}

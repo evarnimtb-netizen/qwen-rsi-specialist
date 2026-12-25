@@ -1,0 +1,61 @@
+# Gear 1: Colab T4 16GB (or optional Kaggle Free T4 x2) Smoke Test Config
+# Model: Apache 2.0 Qwen/Qwen3-4B (NEVER non-commercial Qwen2.5-3B Research License)
+# Turing T4 (sm_75) lacks native bf16 -> use fp16=true with max_grad_norm=0.3
+
+run:
+  gear: GEAR_1_T4
+  hardware_profile: colab_t4_16gb
+  role_id: role_a_critic
+  stage: sft_smoke
+  max_wall_hours: 1.5
+  observed_cu_per_hr_default: 1.8
+  max_cu_budget: 3.0
+  auto_unassign: true
+  drive_root: /content/drive/MyDrive/qwen_rsi_specialist
+  checkpoint_root: /content/drive/MyDrive/qwen_rsi_specialist/checkpoints
+  dataset_train: /content/drive/MyDrive/qwen_rsi_specialist/datasets/verified/role_a_train.jsonl
+  dataset_val: /content/drive/MyDrive/qwen_rsi_specialist/datasets/verified/role_a_val.jsonl
+  eval_readonly_dir: /content/rsi/eval_readonly
+
+model:
+  base_model_id: Qwen/Qwen3-4B
+  license_spdx: Apache-2.0
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  enable_thinking: false
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  max_seq_length: 2048
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  num_train_epochs: 1
+  max_steps: 50
+  learning_rate: 2.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.06
+  weight_decay: 0.01
+  max_grad_norm: 0.3
+  optim: paged_adamw_8bit
+  bf16: false
+  fp16: true
+  packing: true
+  assistant_only_loss: true
+  gradient_checkpointing: unsloth
+  save_steps: 25
+  save_total_limit: 3
+  eval_steps: 25
+  seed: 42

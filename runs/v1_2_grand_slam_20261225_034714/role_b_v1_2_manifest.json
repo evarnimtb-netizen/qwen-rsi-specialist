@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "dataset_version": "role_b_v1_2_longfile_search_replace",
+  "profile": "v1_2",
+  "seed": 42,
+  "total_rows": 1170,
+  "splits": {
+    "train": 900,
+    "val": 150,
+    "holdout": 120
+  },
+  "holdout_sha256": "b7a503a2575e1b71c9a846d18fc155cd130b72e1445046dac4a3b3e66d3f6b4b",
+  "repo_counts": {
+    "train": 12,
+    "val": 3,
+    "holdout": 4
+  },
+  "source_line_count_stats": {
+    "min": 96,
+    "max": 142,
+    "median": 118
+  },
+  "edit_start_line_stats": {
+    "min": 12,
+    "max": 112
+  },
+  "pattern_counts": {
+    "single_edit": 670,
+    "multi_edit": 336,
+    "two_file_allowlist": 164
+  },
+  "train_pattern_counts": {
+    "single_edit": 495,
+    "multi_edit": 270,
+    "two_file_allowlist": 135
+  },
+  "iterative_feedback_rows": 468,
+  "iterative_feedback_ratio": 0.4,
+  "zero_targets_overlap_verified": true,
+  "execution_oracle_verified": true
+}

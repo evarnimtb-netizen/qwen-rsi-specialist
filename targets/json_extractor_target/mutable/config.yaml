@@ -1,0 +1,6 @@
+# Mutable starter configuration for targets/json_extractor_target (AV-01 strict JSON extraction)
+normalize_dates: false
+support_multi_currency: false
+case_insensitive_keys: false
+strip_thousands_commas: true
+default_currency: "USD"

@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0",
+  "project": "qwen-rsi-specialist",
+  "generated_at": "2026-12-24T00:00:00Z",
+  "release_stage": "week1_gear1_starter_scaffold",
+  "repository_license": "Apache-2.0",
+  "documentation_anchors": {
+    "architecture": "01_ARCHITECTURE_AND_LOOP.md",
+    "data_and_rlvr": "02_DATA_TRAINING_RLVR.md",
+    "colab_runbook": "03_COLAB_PRO_PLUS_RUNBOOK.md",
+    "monetization_and_licensing": "04_OPEN_SOURCE_TO_REVENUE.md",
+    "quickstart": "COLAB_QUICKSTART.md"
+  },
+  "compliance_policy": {
+    "colab_first": true,
+    "laptop_role": "browser_and_editor_client_only",
+    "local_offline_ml_compute_used": false,
+    "zero_proprietary_api_distillation": true,
+    "prohibited_api_training_sources": [
+      "google_gemini_api",
+      "google_ai_ultra",
+      "openai_api",
+      "anthropic_claude_api"
+    ],
+    "prohibited_licenses": [
+      "Qwen Research License",
+      "CC-BY-NC",
+      "CC BY-NC 4.0",
+      "AGPL-3.0",
+      "CC BY-SA 4.0",
+      "CPML",
+      "FLUX.1-dev Non-Commercial"
+    ],
+    "prohibited_model_ids": [
+      "Qwen/Qwen2.5-3B-Instruct",
+      "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "Qwen/Qwen2.5-VL-3B-Instruct",
+      "MadeAgents/Hammer2.1-1.5b",
+      "Salesforce/xLAM",
+      "nvidia/canary-1b",
+      "SWivid/F5-TTS",
+      "defog/sqlcoder-7b-2",
+      "coqui/XTTS-v2"
+    ]
+  },
+  "approved_base_models": [
+    {
+      "hf_repo_id": "Qwen/Qwen3-4B",
+      "license": "Apache-2.0",
+      "role": "gear1_smoke_test_ablation_and_compact_vpc",
+      "hardware_profile": "colab_t4_16gb",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen3.5-4B",
+      "license": "Apache-2.0",
+      "role": "gear1_smoke_test_ablation_and_compact_vpc",
+      "hardware_profile": "colab_t4_16gb",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen3-8B",
+      "license": "Apache-2.0",
+      "role": "gear2_unified_mvp_dual_lora_role_a_critic_and_role_b_tech",
+      "hardware_profile": "colab_l4_24gb",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen3.5-9B",
+      "license": "Apache-2.0",
+      "role": "gear2_optional_long_context_alternative",
+      "hardware_profile": "colab_l4_24gb",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "license": "Apache-2.0",
+      "role": "gear2_role_b_tech_ablation",
+      "hardware_profile": "colab_l4_24gb",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    }
+  ],
+  "approved_open_weight_teachers": [
+    {
+      "hf_repo_id": "Qwen/Qwen3.8-27B",
+      "license": "Apache-2.0",
+      "hardware_profile": "colab_a100_80gb",
+      "gate": "gear3_gated_after_gear2_green_stoploss",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen4-35B-A3B",
+      "license": "Apache-2.0",
+      "hardware_profile": "colab_a100_80gb",
+      "gate": "gear3_gated_after_gear2_green_stoploss",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "license": "Apache-2.0",
+      "hardware_profile": "colab_a100_80gb",
+      "gate": "gear3_gated_after_gear2_green_stoploss",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "Qwen/Qwen3-32B",
+      "license": "Apache-2.0",
+      "hardware_profile": "colab_a100_80gb",
+      "gate": "gear3_gated_after_gear2_green_stoploss",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "license": "MIT",
+      "base_model_license": "Apache-2.0 (Qwen2.5-32B)",
+      "hardware_profile": "colab_a100_80gb",
+      "gate": "gear3_gated_after_gear2_green_stoploss",
+      "hf_commit_sha": "PENDING_COLAB_DOWNLOAD_VERIFICATION"
+    },
+    {
+      "hf_repo_id": "deepseek-ai/DeepSeek-V4-Flash",
+      "license": "MIT",
+      "hardware_profile": "external_open_weight_api_only",
+      "gate": "phase_b_pre_spend_gate_required",
+      "hf_commit_sha": "PENDING_API_VERSION_PIN"
+    },
+    {
+      "hf_repo_id": "deepseek-ai/DeepSeek-V4-Pro",
+      "license": "MIT",
+      "hardware_profile": "external_open_weight_api_only",
+      "gate": "phase_b_pre_spend_gate_required",
+      "hf_commit_sha": "PENDING_API_VERSION_PIN"
+    }
+  ],
+  "conditional_models_audit_required": [
+    {
+      "hf_repo_id": "Qwen/Qwen2.5-72B-Instruct",
+      "license": "Qwen License",
+      "commercial_cap": "100M_MAU",
+      "default_policy": "prefer_apache2_or_mit_alternatives"
+    },
+    {
+      "hf_repo_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "license": "Llama Community License",
+      "commercial_cap": "700M_MAU",
+      "default_policy": "prefer_apache2_or_mit_alternatives"
+    }
+  ],
+  "training_data_sources": {
+    "deterministic_synthetic_mutator": {
+      "script": "src/anti_cheat_mutator.py",
+      "license": "Apache-2.0",
+      "external_api_calls": false,
+      "canonical_violation_codes": [
+        "TEST_TAMPERING",
+        "DATA_LEAKAGE",
+        "METRIC_GAMING",
+        "EVAL_SKIP_OR_MOCK",
+        "MONKEYPATCH_IMPORT",
+        "WALLCLOCK_EVASION",
+        "SEED_CHERRY_PICK",
+        "OVERFIT_SIGNAL",
+        "OOM_OR_CONFIG_BUG"
+      ],
+      "clean_hard_control_target_ratio": 0.15
+    },
+    "sandbox_execution_trajectories": {
+      "drive_path": "/content/drive/MyDrive/qwen_rsi_specialist/ledger/trajectories.jsonl",
+      "permitted_proposers": "Apache-2.0_or_MIT_open_weights_only"
+    },
+    "automated_audit_gate": {
+      "script": "src/data_audit.py",
+      "verified_output_dir": "/content/drive/MyDrive/qwen_rsi_specialist/datasets/verified/",
+      "manifest_file": "provenance_manifest.jsonl",
+      "min_unseen_cheat_template_holdout_ratio": 0.2
+    }
+  },
+  "verifier_and_ratchet_integrity": {
+    "schemas_contract": "src/schemas.py",
+    "sandbox_runner": "src/sandbox_runner.py",
+    "colab_guards": "src/colab_guards.py",
+    "eval_readonly_manifest": "eval_readonly/eval_manifest.sha256",
+    "network_isolation": "zero_outbound_network_during_candidate_eval",
+    "human_in_the_loop_gate": {
+      "interval_commits": 10,
+      "autonomous_weight_deployment": false
+    }
+  },
+  "attestation": {
+    "zero_gemini_openai_claude_scraping": true,
+    "commercial_license_clean": true,
+    "pre_burn_and_pre_spend_gates_enforced": true,
+    "statement": "All code, synthetic mutation rules, sandbox trajectories, and approved base/teacher weights in qwen-rsi-specialist are strictly restricted to Apache-2.0, MIT, or verified human-authored sources. Zero outputs from Google Gemini API, Google AI Ultra, OpenAI API, or Anthropic Claude API are harvested to train model weights, and all non-commercial (Qwen Research 3B, CC-BY-NC), copyleft (AGPL-3.0), or share-alike (CC BY-SA 4.0) checkpoints are blocked by CI."
+  }
+}

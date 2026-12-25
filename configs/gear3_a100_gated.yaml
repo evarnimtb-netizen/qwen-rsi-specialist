@@ -1,0 +1,63 @@
+# Gear 3: GATED Colab Pro+ A100 80GB Short Burst Config (<=6h HARD CAP)
+# DO NOT RUN unless Gear 2 (L4 24GB) clears ALL GREEN Stop-Loss Gates AND Pre-Burn Gate #3 is approved
+
+run:
+  gear: GEAR_3_A100_80GB
+  hardware_profile: colab_a100_80gb
+  role_id: role_a_critic
+  stage: gated_a100_burst
+  requires_pre_burn_gate: true
+  gated_requires_green_stop_loss: true
+  max_wall_hours: 6.0
+  observed_cu_per_hr_default: 13.5
+  max_cu_budget: 81.0
+  auto_unassign: true
+  drive_root: /content/drive/MyDrive/qwen_rsi_specialist
+  checkpoint_root: /content/drive/MyDrive/qwen_rsi_specialist/checkpoints
+  eval_readonly_dir: /content/rsi/eval_readonly
+
+model:
+  base_model_id: Qwen/Qwen3.8-27B
+  approved_teacher_ids:
+    - Qwen/Qwen3.8-27B
+    - Qwen/Qwen4-35B-A3B
+    - Qwen/Qwen3-Coder-30B-A3B-Instruct
+  license_spdx: Apache-2.0
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  enable_thinking: false
+
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  max_seq_length: 4096
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 16
+  num_train_epochs: 2
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.06
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: paged_adamw_8bit
+  bf16: true
+  fp16: false
+  packing: true
+  assistant_only_loss: true
+  gradient_checkpointing: unsloth
+  save_steps: 50
+  save_total_limit: 3
+  eval_steps: 50
+  seed: 42

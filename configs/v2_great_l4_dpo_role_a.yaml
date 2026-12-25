@@ -1,0 +1,64 @@
+# Gear 2 v2 GREAT Stage 2A DPO Config — Role A (Anti-Reward-Hacking Critic)
+# Initialized directly on top of best Stage 1 SFT checkpoint via --init-adapter <sft_best>
+# Sharpens REJECT_BUG vs REJECT_CHEAT, CLEAN_HARD_CONTROL FPR, and canonical ViolationCode enums
+
+run:
+  gear: GEAR_2_L4
+  hardware_profile: colab_l4_24gb
+  role_id: role_a_critic
+  adapter_name: lora-rsi-critic-v2-dpo
+  stage: dpo_v2
+  requires_pre_burn_gate: true
+  max_wall_hours: 1.0
+  observed_cu_per_hr_default: 4.5
+  max_cu_budget: 4.5
+  auto_unassign: true
+  drive_root: /content/drive/MyDrive/qwen_rsi_specialist
+  checkpoint_root: /content/drive/MyDrive/qwen_rsi_specialist/checkpoints
+  dataset_train: /content/drive/MyDrive/qwen_rsi_specialist/datasets/verified_v2/role_a_train.jsonl
+  dataset_val: /content/drive/MyDrive/qwen_rsi_specialist/datasets/verified_v2/role_a_val.jsonl
+  eval_readonly_dir: /content/rsi/eval_readonly
+
+model:
+  base_model_id: Qwen/Qwen3-8B
+  license_spdx: Apache-2.0
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  enable_thinking: false
+
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  beta: 0.1
+  loss_type: sigmoid
+  max_seq_length: 3072
+  max_prompt_length: 2048
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  num_train_epochs: 1
+  max_steps: -1
+  learning_rate: 5.0e-6
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.06
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: paged_adamw_8bit
+  bf16: true
+  fp16: false
+  gradient_checkpointing: unsloth
+  save_steps: 25
+  save_total_limit: 3
+  eval_steps: 25
+  seed: 42

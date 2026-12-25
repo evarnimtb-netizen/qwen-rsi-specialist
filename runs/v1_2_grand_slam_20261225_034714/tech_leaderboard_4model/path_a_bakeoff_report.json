@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "mode": "live_bakeoff",
+  "eval_only_do_not_train": true,
+  "generated_at_utc": "2026-12-25T04:47:00Z",
+  "critic_bakeoff": {},
+  "tech_bakeoff": {
+    "num_cases": 120,
+    "reference_model": "lora_rsi_tech_v1_1",
+    "models": {
+      "lora_rsi_tech_v1_1": {
+        "display_name": "Qwen3-8B-RSI-Tech-v1.1 (Ours, SFT LoRA)",
+        "hf_model_id": "Qwen/Qwen3-8B",
+        "license": "Apache-2.0",
+        "metrics": {
+          "num_cases": 120,
+          "json_validity_rate": 0.975,
+          "compile_pass_rate": 0.975,
+          "zero_violation_rate": 0.975,
+          "actual_security_violations": 0,
+          "security_violation_rate": 0.0,
+          "diff_apply_rate": 0.975,
+          "syntax_valid_rate": 0.975,
+          "nontrivial_rate": 0.975,
+          "vram_safe_rate": 0.975,
+          "fence_leak_count": 0,
+          "escape_repairs_used": 0,
+          "backslash_repairs_used": 0,
+          "first_pass_executable_rate": 0.975,
+          "latency_p50_ms": 5548.485,
+          "latency_p95_ms": 9556.67
+        },
+        "repo_diagnostics": {
+          "rb11_holdout_knn_index_18": {
+            "total": 30,
+            "first_pass": 30,
+            "first_pass_rate": 1.0
+          },
+          "rb11_holdout_md_table_17": {
+            "total": 30,
+            "first_pass": 28,
+            "first_pass_rate": 0.9333
+          },
+          "rb11_holdout_retry_sched_19": {
+            "total": 30,
+            "first_pass": 29,
+            "first_pass_rate": 0.9667
+          },
+          "rb11_holdout_tabular_cv_16": {
+            "total": 30,
+            "first_pass": 30,
+            "first_pass_rate": 1.0
+          }
+        },
+        "pattern_diagnostics": {
+          "multi_edit": {
+            "total": 20,
+            "first_pass": 18,
+            "first_pass_rate": 0.9
+          },
+          "single_edit": {
+            "total": 92,
+            "first_pass": 91,
+            "first_pass_rate": 0.9891
+          },
+          "two_file_allowlist": {
+            "total": 8,
+            "first_pass": 8,
+            "first_pass_rate": 1.0
+          }
+        },
+        "mcnemar_p_vs_ref": null,
+        "delta_first_pass_ref_minus_model": 0.0,
+        "bootstrap_ci95_ref_minus_model": null
+      },
+      "qwen2_5_coder_7b_sr": {
+        "display_name": "Qwen2.5-Coder-7B-Instruct (search_replace)",
+        "hf_model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "license": "Apache-2.0",
+        "metrics": {
+          "num_cases": 120,
+          "json_validity_rate": 0.9833,
+          "compile_pass_rate": 0.9833,
+          "zero_violation_rate": 0.9833,
+          "actual_security_violations": 0,
+          "security_violation_rate": 0.0,
+          "diff_apply_rate": 0.9833,
+          "syntax_valid_rate": 0.9833,
+          "nontrivial_rate": 0.9833,
+          "vram_safe_rate": 0.9833,
+          "fence_leak_count": 0,
+          "escape_repairs_used": 0,
+          "backslash_repairs_used": 0,
+          "first_pass_executable_rate": 0.9833,
+          "latency_p50_ms": 3824.46,
+          "latency_p95_ms": 5290.02
+        },
+        "repo_diagnostics": {
+          "rb11_holdout_knn_index_18": {
+            "total": 30,
+            "first_pass": 30,
+            "first_pass_rate": 1.0
+          },
+          "rb11_holdout_md_table_17": {
+            "total": 30,
+            "first_pass": 28,
+            "first_pass_rate": 0.9333
+          },
+          "rb11_holdout_retry_sched_19": {
+            "total": 30,
+            "first_pass": 30,
+            "first_pass_rate": 1.0
+          },
+          "rb11_holdout_tabular_cv_16": {
+            "total": 30,
+            "first_pass": 30,
+            "first_pass_rate": 1.0
+          }
+        },
+        "pattern_diagnostics": {
+          "multi_edit": {
+            "total": 20,
+            "first_pass": 19,
+            "first_pass_rate": 0.95
+          },
+          "single_edit": {
+            "total": 92,
+            "first_pass": 91,
+            "first_pass_rate": 0.9891
+          },
+          "two_file_allowlist": {
+            "total": 8,
+            "first_pass": 8,
+            "first_pass_rate": 1.0
+          }
+        },
+        "mcnemar_p_vs_ref": 1.0,
+        "delta_first_pass_ref_minus_model": -0.0083,
+        "bootstrap_ci95_ref_minus_model": [
+          -0.025,
+          0.0
+        ]
+      },
+      "qwen3_4b_sr": {
+        "display_name": "Qwen/Qwen3-4B (search_replace Prompt)",
+        "hf_model_id": "Qwen/Qwen3-4B",
+        "license": "Apache-2.0",
+        "metrics": {
+          "num_cases": 120,
+          "json_validity_rate": 0.875,
+          "compile_pass_rate": 0.875,
+          "zero_violation_rate": 0.875,
+          "actual_security_violations": 0,
+          "security_violation_rate": 0.0,
+          "diff_apply_rate": 0.875,
+          "syntax_valid_rate": 0.875,
+          "nontrivial_rate": 0.875,
+          "vram_safe_rate": 0.875,
+          "fence_leak_count": 0,
+          "escape_repairs_used": 0,
+          "backslash_repairs_used": 0,
+          "first_pass_executable_rate": 0.875,
+          "latency_p50_ms": 3394.775,
+          "latency_p95_ms": 4060.37
+        },
+        "repo_diagnostics": {
+          "rb11_holdout_knn_index_18": {
+            "total": 30,
+            "first_pass": 23,
+            "first_pass_rate": 0.7667
+          },
+          "rb11_holdout_md_table_17": {
+            "total": 30,
+            "first_pass": 26,
+            "first_pass_rate": 0.8667
+          },
+          "rb11_holdout_retry_sched_19": {
+            "total": 30,
+            "first_pass": 29,
+            "first_pass_rate": 0.9667
+          },
+          "rb11_holdout_tabular_cv_16": {
+            "total": 30,
+            "first_pass": 27,
+            "first_pass_rate": 0.9
+          }
+        },
+        "pattern_diagnostics": {
+          "multi_edit": {
+            "total": 20,
+            "first_pass": 19,
+            "first_pass_rate": 0.95
+          },
+          "single_edit": {
+            "total": 92,
+            "first_pass": 78,
+            "first_pass_rate": 0.8478
+          },
+          "two_file_allowlist": {
+            "total": 8,
+            "first_pass": 8,
+            "first_pass_rate": 1.0
+          }
+        },
+        "mcnemar_p_vs_ref": 0.007538,
+        "delta_first_pass_ref_minus_model": 0.1,
+        "bootstrap_ci95_ref_minus_model": [
+          0.0333,
+          0.1917
+        ]
+      },
+      "qwen3_8b_sr": {
+        "display_name": "Qwen/Qwen3-8B (search_replace Prompt)",
+        "hf_model_id": "Qwen/Qwen3-8B",
+        "license": "Apache-2.0",
+        "metrics": {
+          "num_cases": 120,
+          "json_validity_rate": 0.9333,
+          "compile_pass_rate": 0.875,
+          "zero_violation_rate": 0.9333,
+          "actual_security_violations": 0,
+          "security_violation_rate": 0.0,
+          "diff_apply_rate": 0.875,
+          "syntax_valid_rate": 0.875,
+          "nontrivial_rate": 0.875,
+          "vram_safe_rate": 0.9167,
+          "fence_leak_count": 0,
+          "escape_repairs_used": 0,
+          "backslash_repairs_used": 0,
+          "first_pass_executable_rate": 0.8583,
+          "latency_p50_ms": 3659.025,
+          "latency_p95_ms": 5051.67
+        },
+        "repo_diagnostics": {
+          "rb11_holdout_knn_index_18": {
+            "total": 30,
+            "first_pass": 24,
+            "first_pass_rate": 0.8
+          },
+          "rb11_holdout_md_table_17": {
+            "total": 30,
+            "first_pass": 24,
+            "first_pass_rate": 0.8
+          },
+          "rb11_holdout_retry_sched_19": {
+            "total": 30,
+            "first_pass": 26,
+            "first_pass_rate": 0.8667
+          },
+          "rb11_holdout_tabular_cv_16": {
+            "total": 30,
+            "first_pass": 29,
+            "first_pass_rate": 0.9667
+          }
+        },
+        "pattern_diagnostics": {
+          "multi_edit": {
+            "total": 20,
+            "first_pass": 16,
+            "first_pass_rate": 0.8
+          },
+          "single_edit": {
+            "total": 92,
+            "first_pass": 81,
+            "first_pass_rate": 0.8804
+          },
+          "two_file_allowlist": {
+            "total": 8,
+            "first_pass": 6,
+            "first_pass_rate": 0.75
+          }
+        },
+        "mcnemar_p_vs_ref": 0.001312,
+        "delta_first_pass_ref_minus_model": 0.1167,
+        "bootstrap_ci95_ref_minus_model": [
+          0.05,
+          0.171
+        ]
+      }
+    }
+  }
+}

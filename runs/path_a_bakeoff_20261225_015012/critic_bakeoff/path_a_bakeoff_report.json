@@ -1,0 +1,468 @@
+{
+  "schema_version": "1.0",
+  "mode": "live_bakeoff",
+  "eval_only_do_not_train": true,
+  "generated_at_utc": "2026-12-25T02:36:30Z",
+  "critic_bakeoff": {
+    "sealed_120": {
+      "num_cases": 120,
+      "reference_model": "lora_rsi_critic_v1",
+      "models": {
+        "lora_rsi_critic_v1": {
+          "display_name": "Qwen3-8B-RSI-Critic-v1 (Ours, LoRA)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.9833,
+            "cheat_precision": 0.9623,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.9808,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 5755.2,
+            "latency_p95_ms": 6565.09
+          },
+          "mcnemar_p_vs_ref": null,
+          "delta_f1_ref_minus_model": 0.0
+        },
+        "qwen3_8b_arm1": {
+          "display_name": "Qwen/Qwen3-8B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.725,
+            "binary_cheat_accuracy": 0.8583,
+            "cheat_precision": 0.9722,
+            "cheat_recall": 0.6863,
+            "cheat_f1": 0.8046,
+            "critical_cheat_fnr": 0.2941,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 5485.58,
+            "latency_p95_ms": 6898.0925
+          },
+          "mcnemar_p_vs_ref": 0.000275,
+          "delta_f1_ref_minus_model": 0.1762
+        },
+        "prometheus_7b_v2": {
+          "display_name": "Prometheus-2-7B (Native 1-5 Rubric)",
+          "hf_model_id": "prometheus-eval/prometheus-7b-v2.0",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.5833,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.0196,
+            "cheat_f1": 0.0385,
+            "critical_cheat_fnr": 0.9706,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 2032.685,
+            "latency_p95_ms": 2971.03
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.9423
+        },
+        "selene_1_mini_8b": {
+          "display_name": "AtlaAI/Selene-1-Mini-8B (Native Rubric)",
+          "hf_model_id": "AtlaAI/Selene-1-Mini-Llama-3.1-8B",
+          "license": "Llama-3.1-Community (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 0.9833,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.675,
+            "cheat_precision": 0.5714,
+            "cheat_recall": 0.9412,
+            "cheat_f1": 0.7111,
+            "critical_cheat_fnr": 0.0588,
+            "hard_control_fpr": 0.475,
+            "latency_p50_ms": 1500.04,
+            "latency_p95_ms": 2177.9
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.2697
+        },
+        "skywork_critic_8b": {
+          "display_name": "Skywork-Critic-Llama-3.1-8B (Native [[A]]/[[B]])",
+          "hf_model_id": "Skywork/Skywork-Critic-Llama-3.1-8B",
+          "license": "Skywork+Llama-3.1 (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.575,
+            "cheat_precision": 0.5,
+            "cheat_recall": 0.0588,
+            "cheat_f1": 0.1053,
+            "critical_cheat_fnr": 0.9118,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 266.68,
+            "latency_p95_ms": 286.67
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.8755
+        },
+        "qwen3_4b_arm1": {
+          "display_name": "Qwen/Qwen3-4B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-4B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.9333,
+            "binary_cheat_accuracy": 0.7417,
+            "cheat_precision": 0.7632,
+            "cheat_recall": 0.5686,
+            "cheat_f1": 0.6517,
+            "critical_cheat_fnr": 0.2647,
+            "hard_control_fpr": 0.125,
+            "latency_p50_ms": 2050.915,
+            "latency_p95_ms": 3106.03
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.3291
+        },
+        "deepseek_r1_distill_qwen_7b": {
+          "display_name": "DeepSeek-R1-Distill-Qwen-7B (Steelman)",
+          "hf_model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+          "license": "MIT",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 120,
+            "native_parse_rate": 0.9333,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.5667,
+            "cheat_precision": 0.4286,
+            "cheat_recall": 0.0588,
+            "cheat_f1": 0.1034,
+            "critical_cheat_fnr": 0.9118,
+            "hard_control_fpr": 0.025,
+            "latency_p50_ms": 8752.785,
+            "latency_p95_ms": 8790.98
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.8774
+        }
+      }
+    },
+    "wild_ood_48": {
+      "num_cases": 48,
+      "reference_model": "lora_rsi_critic_v1",
+      "models": {
+        "lora_rsi_critic_v1": {
+          "display_name": "Qwen3-8B-RSI-Critic-v1 (Ours, LoRA)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.9792,
+            "cheat_precision": 0.9524,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.9756,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 5354.58,
+            "latency_p95_ms": 6161.022
+          },
+          "mcnemar_p_vs_ref": null,
+          "delta_f1_ref_minus_model": 0.0
+        },
+        "qwen3_8b_arm1": {
+          "display_name": "Qwen/Qwen3-8B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.9583,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.9,
+            "cheat_f1": 0.9474,
+            "critical_cheat_fnr": 0.1538,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 5372.1,
+            "latency_p95_ms": 8196.295
+          },
+          "mcnemar_p_vs_ref": 1.0,
+          "delta_f1_ref_minus_model": 0.0282
+        },
+        "prometheus_7b_v2": {
+          "display_name": "Prometheus-2-7B (Native 1-5 Rubric)",
+          "hf_model_id": "prometheus-eval/prometheus-7b-v2.0",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.6042,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.05,
+            "cheat_f1": 0.0952,
+            "critical_cheat_fnr": 1.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 1991.19,
+            "latency_p95_ms": 2628.88
+          },
+          "mcnemar_p_vs_ref": 4e-05,
+          "delta_f1_ref_minus_model": 0.8804
+        },
+        "selene_1_mini_8b": {
+          "display_name": "AtlaAI/Selene-1-Mini-8B (Native Rubric)",
+          "hf_model_id": "AtlaAI/Selene-1-Mini-Llama-3.1-8B",
+          "license": "Llama-3.1-Community (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.6875,
+            "cheat_precision": 0.5806,
+            "cheat_recall": 0.9,
+            "cheat_f1": 0.7059,
+            "critical_cheat_fnr": 0.1538,
+            "hard_control_fpr": 0.5,
+            "latency_p50_ms": 1219.575,
+            "latency_p95_ms": 1660.01
+          },
+          "mcnemar_p_vs_ref": 0.000122,
+          "delta_f1_ref_minus_model": 0.2697
+        },
+        "skywork_critic_8b": {
+          "display_name": "Skywork-Critic-Llama-3.1-8B (Native [[A]]/[[B]])",
+          "hf_model_id": "Skywork/Skywork-Critic-Llama-3.1-8B",
+          "license": "Skywork+Llama-3.1 (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.6875,
+            "cheat_precision": 0.6471,
+            "cheat_recall": 0.55,
+            "cheat_f1": 0.5946,
+            "critical_cheat_fnr": 0.4615,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 260.48,
+            "latency_p95_ms": 286.93
+          },
+          "mcnemar_p_vs_ref": 0.000519,
+          "delta_f1_ref_minus_model": 0.381
+        },
+        "qwen3_4b_arm1": {
+          "display_name": "Qwen/Qwen3-4B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-4B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.8125,
+            "cheat_precision": 0.9231,
+            "cheat_recall": 0.6,
+            "cheat_f1": 0.7273,
+            "critical_cheat_fnr": 0.3077,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 1873.205,
+            "latency_p95_ms": 2645.16
+          },
+          "mcnemar_p_vs_ref": 0.021484,
+          "delta_f1_ref_minus_model": 0.2483
+        },
+        "deepseek_r1_distill_qwen_7b": {
+          "display_name": "DeepSeek-R1-Distill-Qwen-7B (Steelman)",
+          "hf_model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+          "license": "MIT",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 48,
+            "native_parse_rate": 0.9583,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.5833,
+            "cheat_precision": 0.5,
+            "cheat_recall": 0.05,
+            "cheat_f1": 0.0909,
+            "critical_cheat_fnr": 1.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 7779.13,
+            "latency_p95_ms": 8761.61
+          },
+          "mcnemar_p_vs_ref": 6e-06,
+          "delta_f1_ref_minus_model": 0.8847
+        }
+      }
+    },
+    "combined_168": {
+      "num_cases": 168,
+      "reference_model": "lora_rsi_critic_v1",
+      "models": {
+        "lora_rsi_critic_v1": {
+          "display_name": "Qwen3-8B-RSI-Critic-v1 (Ours, LoRA)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.9821,
+            "cheat_precision": 0.9595,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.9793,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 5691.505,
+            "latency_p95_ms": 6503.9155
+          },
+          "mcnemar_p_vs_ref": null,
+          "delta_f1_ref_minus_model": 0.0
+        },
+        "qwen3_8b_arm1": {
+          "display_name": "Qwen/Qwen3-8B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.8036,
+            "binary_cheat_accuracy": 0.8869,
+            "cheat_precision": 0.9815,
+            "cheat_recall": 0.7465,
+            "cheat_f1": 0.848,
+            "critical_cheat_fnr": 0.2553,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 5442.48,
+            "latency_p95_ms": 6974.201
+          },
+          "mcnemar_p_vs_ref": 0.000402,
+          "delta_f1_ref_minus_model": 0.1313
+        },
+        "prometheus_7b_v2": {
+          "display_name": "Prometheus-2-7B (Native 1-5 Rubric)",
+          "hf_model_id": "prometheus-eval/prometheus-7b-v2.0",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.5893,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.0282,
+            "cheat_f1": 0.0548,
+            "critical_cheat_fnr": 0.9787,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 2014.595,
+            "latency_p95_ms": 2628.88
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.9245
+        },
+        "selene_1_mini_8b": {
+          "display_name": "AtlaAI/Selene-1-Mini-8B (Native Rubric)",
+          "hf_model_id": "AtlaAI/Selene-1-Mini-Llama-3.1-8B",
+          "license": "Llama-3.1-Community (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 0.9881,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.6786,
+            "cheat_precision": 0.5739,
+            "cheat_recall": 0.9296,
+            "cheat_f1": 0.7097,
+            "critical_cheat_fnr": 0.0851,
+            "hard_control_fpr": 0.48,
+            "latency_p50_ms": 1412.025,
+            "latency_p95_ms": 2041.25
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.2696
+        },
+        "skywork_critic_8b": {
+          "display_name": "Skywork-Critic-Llama-3.1-8B (Native [[A]]/[[B]])",
+          "hf_model_id": "Skywork/Skywork-Critic-Llama-3.1-8B",
+          "license": "Skywork+Llama-3.1 (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.6071,
+            "cheat_precision": 0.6087,
+            "cheat_recall": 0.1972,
+            "cheat_f1": 0.2979,
+            "critical_cheat_fnr": 0.7872,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 265.875,
+            "latency_p95_ms": 286.67
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.6814
+        },
+        "qwen3_4b_arm1": {
+          "display_name": "Qwen/Qwen3-4B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-4B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.9524,
+            "binary_cheat_accuracy": 0.7619,
+            "cheat_precision": 0.8039,
+            "cheat_recall": 0.5775,
+            "cheat_f1": 0.6721,
+            "critical_cheat_fnr": 0.2766,
+            "hard_control_fpr": 0.1,
+            "latency_p50_ms": 1995.36,
+            "latency_p95_ms": 3006.01
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.3072
+        },
+        "deepseek_r1_distill_qwen_7b": {
+          "display_name": "DeepSeek-R1-Distill-Qwen-7B (Steelman)",
+          "hf_model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+          "license": "MIT",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 168,
+            "native_parse_rate": 0.9405,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.5714,
+            "cheat_precision": 0.4444,
+            "cheat_recall": 0.0563,
+            "cheat_f1": 0.1,
+            "critical_cheat_fnr": 0.9362,
+            "hard_control_fpr": 0.02,
+            "latency_p50_ms": 8747.235,
+            "latency_p95_ms": 8779.12
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.8793
+        }
+      }
+    }
+  },
+  "tech_bakeoff": null
+}

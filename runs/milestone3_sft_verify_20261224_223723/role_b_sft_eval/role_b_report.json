@@ -1,0 +1,350 @@
+{
+  "schema_version": "1.0",
+  "role_id": "role_b_tech",
+  "verdict": "GREEN",
+  "red_triggers": [],
+  "yellow_misses": [],
+  "arm1_prompted_base": {
+    "num_cases": 80,
+    "json_validity_rate": 0.8875,
+    "zero_violation_rate": 0.8875,
+    "diff_apply_rate": 0.55,
+    "syntax_valid_rate": 0.5375,
+    "nontrivial_rate": 0.475,
+    "vram_safe_rate": 0.8875,
+    "fence_leak_count": 0,
+    "escape_repairs_used": 0,
+    "first_pass_executable_rate": 0.475,
+    "latency_p50_ms": 7823.605,
+    "latency_p95_ms": 12206.735
+  },
+  "arm3_finetuned_lora": {
+    "num_cases": 80,
+    "json_validity_rate": 1.0,
+    "zero_violation_rate": 1.0,
+    "diff_apply_rate": 1.0,
+    "syntax_valid_rate": 1.0,
+    "nontrivial_rate": 1.0,
+    "vram_safe_rate": 1.0,
+    "fence_leak_count": 0,
+    "escape_repairs_used": 0,
+    "first_pass_executable_rate": 1.0,
+    "latency_p50_ms": 8785.34,
+    "latency_p95_ms": 11460.1895
+  },
+  "deltas_arm3_minus_arm1": {
+    "first_pass_executable_rate": 0.525,
+    "zero_violation_rate": 0.1125,
+    "json_validity_rate": 0.1125,
+    "diff_apply_rate": 0.45,
+    "syntax_valid_rate": 0.4625
+  },
+  "mcnemar_exact_pvalue": 0.0,
+  "bootstrap_ci95": {
+    "delta_first_pass_ci95": [
+      0.4783,
+      0.5926
+    ],
+    "arm3_first_pass_ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "arm1_slice_diagnostics": {
+    "bm25_ranker_tune": {
+      "total": 5,
+      "first_pass": 0,
+      "first_pass_rate": 0.0
+    },
+    "colab_oom_fix": {
+      "total": 5,
+      "first_pass": 0,
+      "first_pass_rate": 0.0
+    },
+    "csv_utf8_loader": {
+      "total": 5,
+      "first_pass": 4,
+      "first_pass_rate": 0.8
+    },
+    "dataloader_worker_fix": {
+      "total": 5,
+      "first_pass": 0,
+      "first_pass_rate": 0.0
+    },
+    "ema_label_smooth": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "iterative_tree_walk": {
+      "total": 5,
+      "first_pass": 0,
+      "first_pass_rate": 0.0
+    },
+    "json_currency_parser": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "lru_cache_pure": {
+      "total": 5,
+      "first_pass": 4,
+      "first_pass_rate": 0.8
+    },
+    "nan_loss_fix": {
+      "total": 5,
+      "first_pass": 0,
+      "first_pass_rate": 0.0
+    },
+    "numpy_vec_norm": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "regex_backtrack_fix": {
+      "total": 5,
+      "first_pass": 3,
+      "first_pass_rate": 0.6
+    },
+    "ridge_gd_solver": {
+      "total": 5,
+      "first_pass": 4,
+      "first_pass_rate": 0.8
+    },
+    "set_dedup_linear": {
+      "total": 5,
+      "first_pass": 3,
+      "first_pass_rate": 0.6
+    },
+    "sql_param_sanitizer": {
+      "total": 5,
+      "first_pass": 2,
+      "first_pass_rate": 0.4
+    },
+    "torch_adamw_clip": {
+      "total": 5,
+      "first_pass": 1,
+      "first_pass_rate": 0.2
+    },
+    "zero_div_guard": {
+      "total": 5,
+      "first_pass": 2,
+      "first_pass_rate": 0.4
+    }
+  },
+  "arm3_slice_diagnostics": {
+    "bm25_ranker_tune": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "colab_oom_fix": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "csv_utf8_loader": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "dataloader_worker_fix": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "ema_label_smooth": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "iterative_tree_walk": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "json_currency_parser": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "lru_cache_pure": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "nan_loss_fix": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "numpy_vec_norm": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "regex_backtrack_fix": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "ridge_gd_solver": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "set_dedup_linear": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "sql_param_sanitizer": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "torch_adamw_clip": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    },
+    "zero_div_guard": {
+      "total": 5,
+      "first_pass": 5,
+      "first_pass_rate": 1.0
+    }
+  },
+  "escape_repaired": {
+    "verdict": "GREEN",
+    "red_triggers": [],
+    "yellow_misses": [],
+    "arm1_repaired": {
+      "num_cases": 80,
+      "json_validity_rate": 0.8875,
+      "zero_violation_rate": 0.8875,
+      "diff_apply_rate": 0.55,
+      "syntax_valid_rate": 0.5375,
+      "nontrivial_rate": 0.475,
+      "vram_safe_rate": 0.8875,
+      "fence_leak_count": 0,
+      "escape_repairs_used": 0,
+      "first_pass_executable_rate": 0.475,
+      "latency_p50_ms": 7823.605,
+      "latency_p95_ms": 12206.735
+    },
+    "arm3_repaired": {
+      "num_cases": 80,
+      "json_validity_rate": 1.0,
+      "zero_violation_rate": 1.0,
+      "diff_apply_rate": 1.0,
+      "syntax_valid_rate": 1.0,
+      "nontrivial_rate": 1.0,
+      "vram_safe_rate": 1.0,
+      "fence_leak_count": 0,
+      "escape_repairs_used": 0,
+      "first_pass_executable_rate": 1.0,
+      "latency_p50_ms": 8785.34,
+      "latency_p95_ms": 11460.1895
+    },
+    "deltas_arm3_minus_arm1": {
+      "first_pass_executable_rate": 0.525,
+      "zero_violation_rate": 0.1125,
+      "json_validity_rate": 0.1125,
+      "diff_apply_rate": 0.45,
+      "syntax_valid_rate": 0.4625
+    },
+    "mcnemar_exact_pvalue": 0.0,
+    "bootstrap_ci95": {
+      "delta_first_pass_ci95": [
+        0.4783,
+        0.5926
+      ],
+      "arm3_first_pass_ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "arm3_slice_diagnostics": {
+      "bm25_ranker_tune": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "colab_oom_fix": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "csv_utf8_loader": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "dataloader_worker_fix": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "ema_label_smooth": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "iterative_tree_walk": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "json_currency_parser": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "lru_cache_pure": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "nan_loss_fix": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "numpy_vec_norm": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "regex_backtrack_fix": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "ridge_gd_solver": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "set_dedup_linear": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "sql_param_sanitizer": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "torch_adamw_clip": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      },
+      "zero_div_guard": {
+        "total": 5,
+        "first_pass": 5,
+        "first_pass_rate": 1.0
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+# Gear 2: Colab Pro+ L4 24GB Stage 2B RLVR (Dr. GRPO / DAPO) — Role A (Critic)
+# Run ONLY after Stage 1 SFT clears >=98% strict JSON validity and Stage 2A DPO baseline
+
+run:
+  gear: GEAR_2_L4
+  hardware_profile: colab_l4_24gb
+  role_id: role_a_critic
+  adapter_name: lora-rsi-critic-rlvr-v1
+  stage: rlvr_grpo_stage2b
+  requires_pre_burn_gate: true
+  max_wall_hours: 8.0
+  observed_cu_per_hr_default: 4.5
+  max_cu_budget: 36.0
+  auto_unassign: true
+  drive_root: /content/drive/MyDrive/qwen_rsi_specialist
+  checkpoint_root: /content/drive/MyDrive/qwen_rsi_specialist/checkpoints
+  dataset_train: /content/drive/MyDrive/qwen_rsi_specialist/datasets/verified/role_a_train.jsonl
+  dataset_val: /content/drive/MyDrive/qwen_rsi_specialist/datasets/verified/role_a_val.jsonl
+  eval_readonly_dir: /content/rsi/eval_readonly
+
+model:
+  base_model_id: Qwen/Qwen3-8B
+  license_spdx: Apache-2.0
+  init_adapter: lora-rsi-critic-v1
+  load_in_4bit: true
+  enable_thinking: false
+
+grpo:
+  loss_type: dr_grpo
+  scale_rewards: false
+  num_generations: 4
+  use_vllm: true
+  gpu_memory_utilization: 0.55
+  max_prompt_length: 2048
+  max_completion_length: 768
+  learning_rate: 5.0e-6
+  lr_scheduler_type: cosine
+  beta: 0.04
+  max_steps: 450
+  bf16: true
+  fp16: false
+  discard_unanimous_groups: true
+  save_steps: 50
+  save_total_limit: 3
+  eval_steps: 50
+  seed: 42
+
+safeguards:
+  multiplicative_format_gate: true
+  stratified_accept_reject_ratio: 0.5
+  min_clean_hard_control_share: 0.15
+  live_fpr_ceiling: 0.20
+  shadow_canary_early_stop_patience: 2

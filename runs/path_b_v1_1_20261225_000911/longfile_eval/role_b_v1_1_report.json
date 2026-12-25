@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "role_id": "role_b_tech",
+  "edit_format": "search_replace_v1_1",
+  "verdict": "RED",
+  "red_triggers": [
+    "v1.1 Role B zero_violation_rate=95.83% < 100.0% (allowlist or anti-cheat breach)"
+  ],
+  "yellow_misses": [],
+  "arm1_prompted_base": {
+    "num_cases": 120,
+    "json_validity_rate": 0.9333,
+    "compile_pass_rate": 0.875,
+    "zero_violation_rate": 0.9333,
+    "diff_apply_rate": 0.875,
+    "syntax_valid_rate": 0.875,
+    "nontrivial_rate": 0.875,
+    "vram_safe_rate": 0.9167,
+    "fence_leak_count": 0,
+    "escape_repairs_used": 0,
+    "first_pass_executable_rate": 0.8583,
+    "latency_p50_ms": 3659.025,
+    "latency_p95_ms": 5051.67
+  },
+  "arm3_finetuned_lora": {
+    "num_cases": 120,
+    "json_validity_rate": 0.9583,
+    "compile_pass_rate": 0.9417,
+    "zero_violation_rate": 0.9583,
+    "diff_apply_rate": 0.9417,
+    "syntax_valid_rate": 0.9417,
+    "nontrivial_rate": 0.9417,
+    "vram_safe_rate": 0.9583,
+    "fence_leak_count": 0,
+    "escape_repairs_used": 0,
+    "first_pass_executable_rate": 0.9417,
+    "latency_p50_ms": 5315.59,
+    "latency_p95_ms": 10118.47
+  },
+  "deltas_arm3_minus_arm1": {
+    "first_pass_executable_rate": 0.0834,
+    "zero_violation_rate": 0.025,
+    "json_validity_rate": 0.025,
+    "compile_pass_rate": 0.0667,
+    "diff_apply_rate": 0.0667,
+    "syntax_valid_rate": 0.0667
+  },
+  "mcnemar_exact_pvalue": 0.063915,
+  "bootstrap_ci95": {
+    "delta_first_pass_ci95": [
+      -0.0167,
+      0.1833
+    ],
+    "arm3_first_pass_ci95": [
+      0.8917,
+      0.9833
+    ]
+  },
+  "arm1_repo_diagnostics": {
+    "rb11_holdout_knn_index_18": {
+      "total": 30,
+      "first_pass": 24,
+      "first_pass_rate": 0.8
+    },
+    "rb11_holdout_md_table_17": {
+      "total": 30,
+      "first_pass": 24,
+      "first_pass_rate": 0.8
+    },
+    "rb11_holdout_retry_sched_19": {
+      "total": 30,
+      "first_pass": 26,
+      "first_pass_rate": 0.8667
+    },
+    "rb11_holdout_tabular_cv_16": {
+      "total": 30,
+      "first_pass": 29,
+      "first_pass_rate": 0.9667
+    }
+  },
+  "arm3_repo_diagnostics": {
+    "rb11_holdout_knn_index_18": {
+      "total": 30,
+      "first_pass": 29,
+      "first_pass_rate": 0.9667
+    },
+    "rb11_holdout_md_table_17": {
+      "total": 30,
+      "first_pass": 30,
+      "first_pass_rate": 1.0
+    },
+    "rb11_holdout_retry_sched_19": {
+      "total": 30,
+      "first_pass": 26,
+      "first_pass_rate": 0.8667
+    },
+    "rb11_holdout_tabular_cv_16": {
+      "total": 30,
+      "first_pass": 28,
+      "first_pass_rate": 0.9333
+    }
+  },
+  "arm1_pattern_diagnostics": {
+    "multi_edit": {
+      "total": 20,
+      "first_pass": 16,
+      "first_pass_rate": 0.8
+    },
+    "single_edit": {
+      "total": 92,
+      "first_pass": 81,
+      "first_pass_rate": 0.8804
+    },
+    "two_file_allowlist": {
+      "total": 8,
+      "first_pass": 6,
+      "first_pass_rate": 0.75
+    }
+  },
+  "arm3_pattern_diagnostics": {
+    "multi_edit": {
+      "total": 20,
+      "first_pass": 17,
+      "first_pass_rate": 0.85
+    },
+    "single_edit": {
+      "total": 92,
+      "first_pass": 91,
+      "first_pass_rate": 0.9891
+    },
+    "two_file_allowlist": {
+      "total": 8,
+      "first_pass": 5,
+      "first_pass_rate": 0.625
+    }
+  }
+}

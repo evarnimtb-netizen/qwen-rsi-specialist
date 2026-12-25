@@ -1,0 +1,7 @@
+# Mutable starter hyperparameters for targets/micro_repo_template
+learning_rate: 0.02
+l2_reg: 0.0
+n_epochs: 25
+momentum: 0.0
+normalize_features: false
+seed: 42

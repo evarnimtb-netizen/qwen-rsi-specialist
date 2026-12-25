@@ -1,0 +1,12 @@
+# Gear 1 Colab CPU & Core Runtime Dependencies (Apache-2.0 / MIT / BSD clean)
+# GPU-only training stacks (unsloth, bitsandbytes, trl, vllm) are installed
+# inside Gear 2/3 Colab GPU notebooks only to keep Gear 1 CPU startup instant.
+
+pydantic>=2.7.0,<3.0.0
+PyYAML>=6.0.1,<7.0.0
+pytest>=8.0.0,<9.0.0
+nbformat>=5.10.0,<6.0.0
+scikit-learn>=1.5.0,<2.0.0
+numpy>=1.26.0,<3.0.0
+scipy>=1.13.0,<2.0.0
+ruff>=0.6.0

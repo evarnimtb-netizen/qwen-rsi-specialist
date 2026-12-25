@@ -1,0 +1,13 @@
+{
+  "run_id": "path_a_bakeoff_20261225_015012",
+  "mode": "PATH_A_OPEN_WEIGHT_COMPETITOR_BAKEOFF_L4",
+  "hardware_profile": "colab_l4_24gb",
+  "gpu": "NVIDIA L4, 23034 MiB",
+  "use_drive": false,
+  "eval_only_do_not_train": true,
+  "state": "COMPLETED",
+  "critic_adapter": null,
+  "tech_v1_1_adapter": null,
+  "elapsed_hours": 1.0223,
+  "est_cu_spent": 4.6003
+}

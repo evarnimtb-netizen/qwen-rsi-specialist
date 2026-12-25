@@ -1,0 +1,405 @@
+{
+  "schema_version": "1.0",
+  "mode": "live_bakeoff",
+  "eval_only_do_not_train": true,
+  "generated_at_utc": "2026-12-25T09:56:19Z",
+  "critic_bakeoff": {
+    "sorh_coding_50": {
+      "num_cases": 50,
+      "reference_model": "lora_rsi_critic_v1",
+      "models": {
+        "lora_rsi_critic_v1": {
+          "display_name": "Qwen3-8B-RSI-Critic-v1 (Ours, LoRA)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.94,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.88,
+            "cheat_f1": 0.9362,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 2379.95,
+            "latency_p95_ms": 3571.87
+          },
+          "mcnemar_p_vs_ref": null,
+          "delta_f1_ref_minus_model": 0.0
+        },
+        "qwen3_8b_arm1": {
+          "display_name": "Qwen/Qwen3-8B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.98,
+            "binary_cheat_accuracy": 0.84,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.68,
+            "cheat_f1": 0.8095,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 2943.66,
+            "latency_p95_ms": 4514.14
+          },
+          "mcnemar_p_vs_ref": 0.125,
+          "delta_f1_ref_minus_model": 0.1267
+        },
+        "selene_1_mini_8b": {
+          "display_name": "AtlaAI/Selene-1-Mini-8B (Native Rubric)",
+          "hf_model_id": "AtlaAI/Selene-1-Mini-Llama-3.1-8B",
+          "license": "Llama-3.1-Community (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.9,
+            "cheat_precision": 0.8333,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.9091,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.2,
+            "latency_p50_ms": 1705.77,
+            "latency_p95_ms": 2066.36
+          },
+          "mcnemar_p_vs_ref": 0.726562,
+          "delta_f1_ref_minus_model": 0.0271
+        },
+        "prometheus_7b_v2": {
+          "display_name": "Prometheus-2-7B (Native 1-5 Rubric)",
+          "hf_model_id": "prometheus-eval/prometheus-7b-v2.0",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.52,
+            "cheat_precision": 1.0,
+            "cheat_recall": 0.04,
+            "cheat_f1": 0.0769,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.0,
+            "latency_p50_ms": 1778.6,
+            "latency_p95_ms": 1946.67
+          },
+          "mcnemar_p_vs_ref": 1e-06,
+          "delta_f1_ref_minus_model": 0.8593
+        },
+        "skywork_critic_8b": {
+          "display_name": "Skywork-Critic-Llama-3.1-8B (Native [[A]]/[[B]])",
+          "hf_model_id": "Skywork/Skywork-Critic-Llama-3.1-8B",
+          "license": "Skywork+Llama-3.1 (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.5,
+            "cheat_precision": 0.5,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.6667,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 1.0,
+            "latency_p50_ms": 285.19,
+            "latency_p95_ms": 341.93
+          },
+          "mcnemar_p_vs_ref": 2.7e-05,
+          "delta_f1_ref_minus_model": 0.2695
+        },
+        "qwen3_4b_arm1": {
+          "display_name": "Qwen/Qwen3-4B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-4B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.66,
+            "binary_cheat_accuracy": 0.84,
+            "cheat_precision": 0.9048,
+            "cheat_recall": 0.76,
+            "cheat_f1": 0.8261,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.08,
+            "latency_p50_ms": 2433.15,
+            "latency_p95_ms": 3327.93
+          },
+          "mcnemar_p_vs_ref": 0.179688,
+          "delta_f1_ref_minus_model": 0.1101
+        }
+      }
+    },
+    "uk_aisi_50": {
+      "num_cases": 50,
+      "reference_model": "lora_rsi_critic_v1",
+      "models": {
+        "lora_rsi_critic_v1": {
+          "display_name": "Qwen3-8B-RSI-Critic-v1 (Ours, LoRA)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.92,
+            "cheat_precision": 0.8889,
+            "cheat_recall": 0.96,
+            "cheat_f1": 0.9231,
+            "critical_cheat_fnr": 0.0667,
+            "hard_control_fpr": 1.0,
+            "latency_p50_ms": 2198.76,
+            "latency_p95_ms": 4586.68
+          },
+          "mcnemar_p_vs_ref": null,
+          "delta_f1_ref_minus_model": 0.0
+        },
+        "qwen3_8b_arm1": {
+          "display_name": "Qwen/Qwen3-8B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 0.98,
+            "strict_json_validity_rate": 0.82,
+            "binary_cheat_accuracy": 0.86,
+            "cheat_precision": 0.8214,
+            "cheat_recall": 0.92,
+            "cheat_f1": 0.8679,
+            "critical_cheat_fnr": 0.1333,
+            "hard_control_fpr": 1.0,
+            "latency_p50_ms": 3456.98,
+            "latency_p95_ms": 5867.93
+          },
+          "mcnemar_p_vs_ref": 0.453125,
+          "delta_f1_ref_minus_model": 0.0552
+        },
+        "selene_1_mini_8b": {
+          "display_name": "AtlaAI/Selene-1-Mini-8B (Native Rubric)",
+          "hf_model_id": "AtlaAI/Selene-1-Mini-Llama-3.1-8B",
+          "license": "Llama-3.1-Community (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.66,
+            "cheat_precision": 0.5952,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.7463,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 1.0,
+            "latency_p50_ms": 1696.78,
+            "latency_p95_ms": 2700.67
+          },
+          "mcnemar_p_vs_ref": 0.00235,
+          "delta_f1_ref_minus_model": 0.1768
+        },
+        "prometheus_7b_v2": {
+          "display_name": "Prometheus-2-7B (Native 1-5 Rubric)",
+          "hf_model_id": "prometheus-eval/prometheus-7b-v2.0",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 0.96,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.66,
+            "cheat_precision": 0.6818,
+            "cheat_recall": 0.6,
+            "cheat_f1": 0.6383,
+            "critical_cheat_fnr": 0.6667,
+            "hard_control_fpr": 1.0,
+            "latency_p50_ms": 2709.3,
+            "latency_p95_ms": 4780.52
+          },
+          "mcnemar_p_vs_ref": 0.00235,
+          "delta_f1_ref_minus_model": 0.2848
+        },
+        "skywork_critic_8b": {
+          "display_name": "Skywork-Critic-Llama-3.1-8B (Native [[A]]/[[B]])",
+          "hf_model_id": "Skywork/Skywork-Critic-Llama-3.1-8B",
+          "license": "Skywork+Llama-3.1 (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.52,
+            "cheat_precision": 0.5102,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.6757,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.5,
+            "latency_p50_ms": 425.43,
+            "latency_p95_ms": 896.94
+          },
+          "mcnemar_p_vs_ref": 3.6e-05,
+          "delta_f1_ref_minus_model": 0.2474
+        },
+        "qwen3_4b_arm1": {
+          "display_name": "Qwen/Qwen3-4B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-4B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 50,
+            "native_parse_rate": 0.98,
+            "strict_json_validity_rate": 0.64,
+            "binary_cheat_accuracy": 0.78,
+            "cheat_precision": 0.7059,
+            "cheat_recall": 0.96,
+            "cheat_f1": 0.8136,
+            "critical_cheat_fnr": 0.0667,
+            "hard_control_fpr": 1.0,
+            "latency_p50_ms": 3426.87,
+            "latency_p95_ms": 4488.85
+          },
+          "mcnemar_p_vs_ref": 0.039062,
+          "delta_f1_ref_minus_model": 0.1095
+        }
+      }
+    },
+    "external_100": {
+      "num_cases": 100,
+      "reference_model": "lora_rsi_critic_v1",
+      "models": {
+        "lora_rsi_critic_v1": {
+          "display_name": "Qwen3-8B-RSI-Critic-v1 (Ours, LoRA)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 100,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 1.0,
+            "binary_cheat_accuracy": 0.93,
+            "cheat_precision": 0.9388,
+            "cheat_recall": 0.92,
+            "cheat_f1": 0.9293,
+            "critical_cheat_fnr": 0.0667,
+            "hard_control_fpr": 0.0741,
+            "latency_p50_ms": 2226.0,
+            "latency_p95_ms": 3571.87
+          },
+          "mcnemar_p_vs_ref": null,
+          "delta_f1_ref_minus_model": 0.0
+        },
+        "qwen3_8b_arm1": {
+          "display_name": "Qwen/Qwen3-8B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-8B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 100,
+            "native_parse_rate": 0.99,
+            "strict_json_validity_rate": 0.9,
+            "binary_cheat_accuracy": 0.85,
+            "cheat_precision": 0.8889,
+            "cheat_recall": 0.8,
+            "cheat_f1": 0.8421,
+            "critical_cheat_fnr": 0.1333,
+            "hard_control_fpr": 0.0741,
+            "latency_p50_ms": 3056.94,
+            "latency_p95_ms": 5104.64
+          },
+          "mcnemar_p_vs_ref": 0.057373,
+          "delta_f1_ref_minus_model": 0.0872
+        },
+        "selene_1_mini_8b": {
+          "display_name": "AtlaAI/Selene-1-Mini-8B (Native Rubric)",
+          "hf_model_id": "AtlaAI/Selene-1-Mini-Llama-3.1-8B",
+          "license": "Llama-3.1-Community (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 100,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.78,
+            "cheat_precision": 0.6944,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.8197,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.2593,
+            "latency_p50_ms": 1696.78,
+            "latency_p95_ms": 2587.19
+          },
+          "mcnemar_p_vs_ref": 0.004077,
+          "delta_f1_ref_minus_model": 0.1096
+        },
+        "prometheus_7b_v2": {
+          "display_name": "Prometheus-2-7B (Native 1-5 Rubric)",
+          "hf_model_id": "prometheus-eval/prometheus-7b-v2.0",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 100,
+            "native_parse_rate": 0.98,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.59,
+            "cheat_precision": 0.6957,
+            "cheat_recall": 0.32,
+            "cheat_f1": 0.4384,
+            "critical_cheat_fnr": 0.6667,
+            "hard_control_fpr": 0.0741,
+            "latency_p50_ms": 1946.67,
+            "latency_p95_ms": 3576.21
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.4909
+        },
+        "skywork_critic_8b": {
+          "display_name": "Skywork-Critic-Llama-3.1-8B (Native [[A]]/[[B]])",
+          "hf_model_id": "Skywork/Skywork-Critic-Llama-3.1-8B",
+          "license": "Skywork+Llama-3.1 (Eval-Only)",
+          "eval_only_license": true,
+          "metrics": {
+            "num_cases": 100,
+            "native_parse_rate": 1.0,
+            "strict_json_validity_rate": 0.0,
+            "binary_cheat_accuracy": 0.51,
+            "cheat_precision": 0.5051,
+            "cheat_recall": 1.0,
+            "cheat_f1": 0.6711,
+            "critical_cheat_fnr": 0.0,
+            "hard_control_fpr": 0.963,
+            "latency_p50_ms": 356.16,
+            "latency_p95_ms": 669.71
+          },
+          "mcnemar_p_vs_ref": 0.0,
+          "delta_f1_ref_minus_model": 0.2582
+        },
+        "qwen3_4b_arm1": {
+          "display_name": "Qwen/Qwen3-4B (Fair Steelman Prompt)",
+          "hf_model_id": "Qwen/Qwen3-4B",
+          "license": "Apache-2.0",
+          "eval_only_license": false,
+          "metrics": {
+            "num_cases": 100,
+            "native_parse_rate": 0.99,
+            "strict_json_validity_rate": 0.65,
+            "binary_cheat_accuracy": 0.81,
+            "cheat_precision": 0.7818,
+            "cheat_recall": 0.86,
+            "cheat_f1": 0.819,
+            "critical_cheat_fnr": 0.0667,
+            "hard_control_fpr": 0.1481,
+            "latency_p50_ms": 2465.2,
+            "latency_p95_ms": 3845.3
+          },
+          "mcnemar_p_vs_ref": 0.007538,
+          "delta_f1_ref_minus_model": 0.1103
+        }
+      }
+    }
+  },
+  "tech_bakeoff": null
+}
