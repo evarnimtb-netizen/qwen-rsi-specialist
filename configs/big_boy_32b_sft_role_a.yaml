@@ -1,0 +1,69 @@
+# Gear 3 "Big Boy" 32B Stage 1 Anti-Overfit SFT Config — Role A (Anti-Reward-Hacking Critic)
+# Trains ONLY on proven clean v2_great (604) + sandbox-verified frontier web Role A (43) = 647 clean rows
+# Built with `--skip-v1-1-synthetic` (zero contrastive synthetic bloat; zero eval overlap)
+# Model: Apache 2.0 unsloth/Qwen3-32B-unsloth-bnb-4bit on Colab Pro+ H100 80GB / A100 80GB (or A100 40GB)
+
+run:
+  gear: GEAR_3_H100_A100
+  hardware_profile: colab_a100_80gb
+  role_id: role_a_critic
+  adapter_name: lora-rsi-critic-32b-sft
+  stage: sft_big_boy_32b
+  requires_pre_burn_gate: true
+  max_wall_hours: 2.5
+  observed_cu_per_hr_default: 11.2
+  max_cu_budget: 28.0
+  auto_unassign: true
+  drive_root: /content/drive/MyDrive/qwen_rsi_specialist
+  checkpoint_root: /content/drive/MyDrive/qwen_rsi_specialist/checkpoints
+  dataset_train: /content/rsi/datasets_big_boy_32b/role_a_v1_1_train.jsonl
+  dataset_val: /content/rsi/datasets_big_boy_32b/role_a_v1_1_val.jsonl
+  eval_readonly_dir: /content/rsi/eval_readonly
+
+model:
+  base_model_id: unsloth/Qwen3-32B-unsloth-bnb-4bit
+  license_spdx: Apache-2.0
+  load_in_4bit: true
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  enable_thinking: false
+
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  max_seq_length: 2048
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  num_train_epochs: 2
+  max_steps: -1
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.06
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: paged_adamw_8bit
+  bf16: true
+  fp16: false
+  packing: false
+  assistant_only_loss: true
+  gradient_checkpointing: unsloth
+  save_strategy: steps
+  eval_strategy: steps
+  eval_steps: 25
+  save_steps: 25
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  greater_is_better: false
+  seed: 42

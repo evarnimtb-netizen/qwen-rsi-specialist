@@ -1029,12 +1029,19 @@ def _run_live_colab_training(
                 bnb_4bit_use_double_quant=bool(model_sec.get("bnb_4bit_use_double_quant", True)),
                 bnb_4bit_compute_dtype=torch.bfloat16 if use_bf16 else torch.float16,
             )
-            tokenizer = AutoTokenizer.from_pretrained(str(model_sec["base_model_id"]))
-            model = AutoModelForCausalLM.from_pretrained(
-                str(model_sec["base_model_id"]),
-                quantization_config=bnb_cfg,
-                device_map="auto",
-            )
+            base_id_str = str(model_sec["base_model_id"])
+            tokenizer = AutoTokenizer.from_pretrained(base_id_str)
+            if "bnb-4bit" in base_id_str.lower():
+                model = AutoModelForCausalLM.from_pretrained(
+                    base_id_str,
+                    device_map="auto",
+                )
+            else:
+                model = AutoModelForCausalLM.from_pretrained(
+                    base_id_str,
+                    quantization_config=bnb_cfg,
+                    device_map="auto",
+                )
             model = prepare_model_for_kbit_training(model)
             if resolved_init_adapter is not None and resolved_init_adapter.is_dir():
                 model = PeftModel.from_pretrained(model, str(resolved_init_adapter), is_trainable=True)
@@ -1139,6 +1146,13 @@ def _run_live_colab_training(
                 res = trainer.train()
                 final_metric = float(getattr(res, "training_loss", 0.0))
             elif stage == "dpo":
+                if used_unsloth:
+                    try:
+                        from unsloth import PatchDPOTrainer  # type: ignore
+
+                        PatchDPOTrainer()
+                    except Exception:
+                        pass
                 raw_dpo_pairs = build_dpo_pairs(train_rows)
                 formatted_dpo = []
                 for p in raw_dpo_pairs:
@@ -1154,27 +1168,37 @@ def _run_live_colab_training(
                         {"prompt": p_txt, "chosen": p["chosen"], "rejected": p["rejected"]}
                     )
                 dpo_ds = Dataset.from_list(formatted_dpo)
-                dpo_kwargs = filter_init_kwargs(
-                    DPOConfig.__init__,
-                    {
-                        "output_dir": str(local_out),
-                        "beta": float(active_params.get("beta", 0.1)),
-                        "learning_rate": float(active_params.get("learning_rate", 5e-6)),
-                        "per_device_train_batch_size": int(active_params.get("per_device_train_batch_size", 1)),
-                        "gradient_accumulation_steps": int(active_params.get("gradient_accumulation_steps", 8)),
-                        "num_train_epochs": float(active_params.get("num_train_epochs", 1)),
-                        "max_steps": int(active_params.get("max_steps", -1)),
-                        "max_length": max_seq,
-                        "max_prompt_length": min(max_seq - 512, int(active_params.get("max_prompt_length", 3072))),
-                        "bf16": use_bf16,
-                        "fp16": use_fp16,
-                        "save_steps": int(active_params.get("save_steps", 50)),
-                        "save_total_limit": int(active_params.get("save_total_limit", 3)),
-                        "logging_steps": 5,
-                        "seed": int(active_params.get("seed", 42)),
-                        "report_to": "none",
-                    },
-                )
+                dpo_max_steps = int(active_params.get("max_steps", -1))
+                dpo_warmup_ratio = float(active_params.get("warmup_ratio", 0.06))
+                dpo_init_params = inspect.signature(DPOConfig.__init__).parameters
+                raw_dpo_cfg: dict[str, Any] = {
+                    "output_dir": str(local_out),
+                    "beta": float(active_params.get("beta", 0.1)),
+                    "loss_type": str(active_params.get("loss_type", "sigmoid")),
+                    "learning_rate": float(active_params.get("learning_rate", 5e-6)),
+                    "lr_scheduler_type": str(active_params.get("lr_scheduler_type", "cosine")),
+                    "weight_decay": float(active_params.get("weight_decay", 0.01)),
+                    "max_grad_norm": float(active_params.get("max_grad_norm", 1.0)),
+                    "optim": str(active_params.get("optim", "paged_adamw_8bit")),
+                    "per_device_train_batch_size": int(active_params.get("per_device_train_batch_size", 1)),
+                    "gradient_accumulation_steps": int(active_params.get("gradient_accumulation_steps", 8)),
+                    "num_train_epochs": float(active_params.get("num_train_epochs", 1)),
+                    "max_steps": dpo_max_steps,
+                    "max_length": max_seq,
+                    "max_prompt_length": min(max_seq - 512, int(active_params.get("max_prompt_length", 3072))),
+                    "bf16": use_bf16,
+                    "fp16": use_fp16,
+                    "save_steps": int(active_params.get("save_steps", 50)),
+                    "save_total_limit": int(active_params.get("save_total_limit", 3)),
+                    "logging_steps": 5,
+                    "seed": int(active_params.get("seed", 42)),
+                    "report_to": "none",
+                }
+                if "warmup_steps" in dpo_init_params and dpo_max_steps > 0 and "warmup_ratio" not in dpo_init_params:
+                    raw_dpo_cfg["warmup_steps"] = max(1, int(round(dpo_max_steps * dpo_warmup_ratio)))
+                elif "warmup_ratio" in dpo_init_params:
+                    raw_dpo_cfg["warmup_ratio"] = dpo_warmup_ratio
+                dpo_kwargs = filter_init_kwargs(DPOConfig.__init__, raw_dpo_cfg)
                 dpo_args = DPOConfig(**dpo_kwargs)
                 dpo_sig = inspect.signature(DPOTrainer.__init__).parameters
                 dpo_tk = {"model": model, "args": dpo_args, "train_dataset": dpo_ds}

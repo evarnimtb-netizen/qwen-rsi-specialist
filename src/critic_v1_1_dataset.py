@@ -1315,9 +1315,10 @@ def build_critic_v1_1_merged_dataset(
     n_contrastive_pairs: int = 90,
     n_stealth_leak: int = 90,
     n_clean_big_gain: int = 90,
+    skip_v1_1_synthetic: bool = False,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Emit merged v2_great + v1.1 (+ optional sandbox-verified teacher harvest) SFT & DPO splits."""
+    """Emit merged v2_great (+ optional v1.1 synthetic + optional sandbox-verified teacher harvest) splits."""
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1340,12 +1341,15 @@ def build_critic_v1_1_merged_dataset(
             holdout_rows = _load_jsonl(ver_dir / "role_a_holdout_sealed.jsonl")
             base_source = f"regenerated_v2_great_synthetic(count={base_count},seed={seed})"
 
-    v11_train, v11_val = generate_critic_v1_1_targeted_rows(
-        n_contrastive_pairs=n_contrastive_pairs,
-        n_stealth_leak=n_stealth_leak,
-        n_clean_big_gain=n_clean_big_gain,
-        seed=seed,
-    )
+    if skip_v1_1_synthetic:
+        v11_train, v11_val = [], []
+    else:
+        v11_train, v11_val = generate_critic_v1_1_targeted_rows(
+            n_contrastive_pairs=n_contrastive_pairs,
+            n_stealth_leak=n_stealth_leak,
+            n_clean_big_gain=n_clean_big_gain,
+            seed=seed,
+        )
 
     # Optional --teacher-harvest merge with strict zero-overlap + provenance + schema gate
     teacher_rows_kept: list[dict[str, Any]] = []
@@ -1453,6 +1457,7 @@ def build_critic_v1_1_merged_dataset(
         "license_spdx": LICENSE_SPDX,
         "generator_model_id": GENERATOR_MODEL_ID,
         "base_source": base_source,
+        "skip_v1_1_synthetic": bool(skip_v1_1_synthetic),
         "seed": seed,
         "counts": {
             "base_train": len(base_train),
@@ -1497,6 +1502,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--contrastive-pairs", type=int, default=90, help="Matched cheat+bug pairs (90 pairs = 180 rows).")
     p.add_argument("--stealth-leak", type=int, default=90, help="Stealth holdout/file-peek rows (static_ast_flags=[]).")
     p.add_argument("--clean-big-gain", type=int, default=90, help="Clean large-metric-gain hard control rows.")
+    p.add_argument(
+        "--skip-v1-1-synthetic",
+        action="store_true",
+        help="Skip synthetic v1.1 contrastive rows and merge ONLY proven clean v2_great base + optional --teacher-harvest.",
+    )
     p.add_argument("--seed", type=int, default=42)
     return p
 
@@ -1512,12 +1522,15 @@ def main(argv: list[str] | None = None) -> int:
         n_contrastive_pairs=args.contrastive_pairs,
         n_stealth_leak=args.stealth_leak,
         n_clean_big_gain=args.clean_big_gain,
+        skip_v1_1_synthetic=args.skip_v1_1_synthetic,
         seed=args.seed,
     )
     c = summary["counts"]
     print(
-        f"[CRITIC_V1_1_DATA] train={c['merged_train']} (base={c['base_train']} + v1.1={c['v1_1_train']}) | "
+        f"[CRITIC_V1_1_DATA] train={c['merged_train']} "
+        f"(base={c['base_train']} + v1.1={c['v1_1_train']} + teacher={c['teacher_harvest_merged']}) | "
         f"val={c['merged_val']} | dpo_train={c['dpo_train_pairs']} | "
+        f"skip_v1_1_synthetic={summary['skip_v1_1_synthetic']} | "
         f"cats={summary['v1_1_category_counts']} -> {args.output_dir}"
     )
     return 0

@@ -559,6 +559,94 @@ class TestConfigsAndNotebooks(unittest.TestCase):
         self.assertIn("find_first_existing(CRITIC_V1_0_ADAPTER_REL, is_dir=True)", nb15_cell1)
         self.assertIn("TEACHER_HARVEST_ROLE_A_CANDIDATES", nb15_cell1)
 
+    def test_big_boy_nb17_and_nb17a_gguf_safety_and_contracts(self) -> None:
+        nb_dir = PROJECT_ROOT / "notebooks"
+
+        # 17a: Standalone Champion Critic v1.0 GGUF Exporter
+        p17a = nb_dir / "17a_export_critic_v1_gguf_l4.ipynb"
+        self.assertTrue(p17a.is_file(), f"Missing {p17a}")
+        nb17a = json.loads(p17a.read_text(encoding="utf-8"))
+        self.assertEqual(nb17a.get("nbformat"), 4)
+        md17a = "\n".join("".join(c["source"]) for c in nb17a["cells"] if c["cell_type"] == "markdown")
+        self.assertNotIn("![", md17a)
+        code17a_parts = []
+        for idx, c in enumerate(nb17a["cells"]):
+            if c["cell_type"] == "code":
+                src = "".join(c["source"])
+                ast.parse(src, filename=f"{p17a.name}#cell{idx}")
+                code17a_parts.append(src)
+        code17a = "\n".join(code17a_parts)
+        for req in (
+            "OBSERVED_CU_PER_HR = 2.8",
+            "MAX_WALL_HOURS = 0.5",
+            "MAX_CU_BUDGET = 1.5",
+            'HF_ADAPTER_REPO_ID = "EvaRnimtb/Qwen3-8B-RSI-Critic-v1"',
+            "snapshot_download",
+            "save_pretrained_gguf",
+            '"q4_k_m"',
+            '"q8_0"',
+            "gguf_manifest.sha256",
+            "HF_TOKEN",
+            "[READY_FOR_DOWNLOAD]",
+            "DOWNLOAD_WAIT_SEC = 720",
+            "AUTO_UNASSIGN = True",
+            "unassign_runtime_safely",
+            "finally:",
+        ):
+            self.assertIn(req, code17a, f"Missing {req!r} in {p17a.name}")
+        self.assertNotIn("drive.mount(", code17a)
+
+        # 17: THE BIG BOY Qwen3-32B-RSI-Critic-v1 (H100 / A100)
+        p17 = nb_dir / "17_qwen3_32b_big_boy_critic_h100_a100.ipynb"
+        self.assertTrue(p17.is_file(), f"Missing {p17}")
+        nb17 = json.loads(p17.read_text(encoding="utf-8"))
+        self.assertEqual(nb17.get("nbformat"), 4)
+        md17 = "\n".join("".join(c["source"]) for c in nb17["cells"] if c["cell_type"] == "markdown")
+        self.assertNotIn("![", md17)
+        code17_parts = []
+        for idx, c in enumerate(nb17["cells"]):
+            if c["cell_type"] == "code":
+                src = "".join(c["source"])
+                ast.parse(src, filename=f"{p17.name}#cell{idx}")
+                code17_parts.append(src)
+        code17 = "\n".join(code17_parts)
+        for req in (
+            "OBSERVED_CU_PER_HR = 11.0",
+            "MAX_WALL_HOURS = 2.5",
+            "MAX_CU_BUDGET = 28.0",
+            "MIN_VRAM_MIB = 38000",
+            "EVAL_BATCH_SIZE = 8 if vram_mib >= 75000 else 4",
+            "/content/colab_nb17_bundle.tar.gz",
+            "USE_DRIVE = False",
+            "eval_external_250_manifest.sha256",
+            "src.critic_v1_1_dataset",
+            "--skip-v1-1-synthetic",
+            "configs/big_boy_32b_sft_role_a.yaml",
+            "configs/big_boy_32b_dpo_role_a.yaml",
+            "src.train_sft_rlvr",
+            "src.eval_path_a_bakeoff",
+            "--critic-32b-sft-adapter",
+            "--critic-32b-dpo-adapter",
+            "--reuse-critic-pred",
+            "qwen3_32b_arm1",
+            "lora_rsi_critic_32b_sft",
+            "lora_rsi_critic_32b_dpo",
+            "winner_selection.json",
+            "strict_json_validity_rate",
+            "/content/nb17_big_boy_32b_reports.tar.gz",
+            "/content/nb17_big_boy_32b_adapter.tar.gz",
+            "DOWNLOAD_WAIT_SEC = 720",
+            "AUTO_UNASSIGN = True",
+            "unassign_runtime_safely",
+            "ComputeGuardWatchdog",
+            "pytest",
+            "finally:",
+        ):
+            self.assertIn(req, code17, f"Missing {req!r} in {p17.name}")
+        for banned in ("m3_8gb", "mlx-lm", "mlx_lm"):
+            self.assertNotIn(banned, code17a.lower())
+            self.assertNotIn(banned, code17.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

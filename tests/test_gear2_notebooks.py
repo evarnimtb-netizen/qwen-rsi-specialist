@@ -863,6 +863,58 @@ class TestFastVerdictPilotAndGear2Notebooks(unittest.TestCase):
         ):
             self.assertIn(token, nb16_code, f"Missing {token!r} in Notebook 16")
 
+        nb17a_code = self._read_code(nb_dir / "17a_export_critic_v1_gguf_l4.ipynb")
+        for token in (
+            "OBSERVED_CU_PER_HR = 2.8",
+            "MAX_WALL_HOURS = 0.5",
+            "MAX_CU_BUDGET = 1.5",
+            "EvaRnimtb/Qwen3-8B-RSI-Critic-v1",
+            "snapshot_download",
+            "save_pretrained_gguf",
+            '"q4_k_m"',
+            '"q8_0"',
+            "gguf_manifest.sha256",
+            "[READY_FOR_DOWNLOAD]",
+            "AUTO_UNASSIGN = True",
+            "unassign_runtime_safely",
+            "subprocess.Popen",
+        ):
+            self.assertIn(token, nb17a_code, f"Missing {token!r} in Notebook 17a")
+        self.assertNotIn("src.train_sft_rlvr", nb17a_code)
+
+        nb17_code = self._read_code(nb_dir / "17_qwen3_32b_big_boy_critic_h100_a100.ipynb")
+        for token in (
+            "OBSERVED_CU_PER_HR = 11.0",
+            "MAX_WALL_HOURS = 2.5",
+            "MAX_CU_BUDGET = 28.0",
+            "MIN_VRAM_MIB = 38000",
+            "EVAL_BATCH_SIZE = 8 if vram_mib >= 75000 else 4",
+            "/content/colab_nb17_bundle.tar.gz",
+            "USE_DRIVE = False",
+            "unsloth/Qwen3-32B-unsloth-bnb-4bit",
+            "configs/big_boy_32b_sft_role_a.yaml",
+            "configs/big_boy_32b_dpo_role_a.yaml",
+            "src.critic_v1_1_dataset",
+            "--skip-v1-1-synthetic",
+            "src.train_sft_rlvr",
+            "src.eval_path_a_bakeoff",
+            "--critic-32b-sft-adapter",
+            "--critic-32b-dpo-adapter",
+            "--reuse-critic-pred",
+            "qwen3_32b_arm1",
+            "lora_rsi_critic_32b_sft",
+            "lora_rsi_critic_32b_dpo",
+            "winner_selection.json",
+            "/content/nb17_big_boy_32b_reports.tar.gz",
+            "/content/nb17_big_boy_32b_adapter.tar.gz",
+            "/content/DOWNLOAD_DONE.flag",
+            "[READY_FOR_DOWNLOAD]",
+            "AUTO_UNASSIGN = True",
+            "unassign_runtime_safely",
+            "subprocess.Popen",
+        ):
+            self.assertIn(token, nb17_code, f"Missing {token!r} in Notebook 17")
+
     @staticmethod
     def _read_code(nb_path: Path) -> str:
         nb = json.loads(nb_path.read_text(encoding="utf-8"))

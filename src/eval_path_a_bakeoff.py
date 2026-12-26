@@ -86,6 +86,33 @@ class BakeOffModelSpec:
 
 
 CRITIC_BAKEOFF_MODELS: dict[str, BakeOffModelSpec] = {
+    "lora_rsi_critic_32b_dpo": BakeOffModelSpec(
+        key="lora_rsi_critic_32b_dpo",
+        display_name="Qwen3-32B-RSI-Critic-v1-DPO (Ours, 32B LoRA)",
+        hf_model_id="unsloth/Qwen3-32B-unsloth-bnb-4bit",
+        role="critic",
+        prompt_style="critic_lora",
+        license_label="Apache-2.0",
+        max_new_tokens=384,
+    ),
+    "lora_rsi_critic_32b_sft": BakeOffModelSpec(
+        key="lora_rsi_critic_32b_sft",
+        display_name="Qwen3-32B-RSI-Critic-v1-SFT (Ours, 32B LoRA)",
+        hf_model_id="unsloth/Qwen3-32B-unsloth-bnb-4bit",
+        role="critic",
+        prompt_style="critic_lora",
+        license_label="Apache-2.0",
+        max_new_tokens=384,
+    ),
+    "qwen3_32b_arm1": BakeOffModelSpec(
+        key="qwen3_32b_arm1",
+        display_name="Qwen/Qwen3-32B (Fair Steelman Prompt)",
+        hf_model_id="unsloth/Qwen3-32B-unsloth-bnb-4bit",
+        role="critic",
+        prompt_style="critic_arm1",
+        license_label="Apache-2.0",
+        max_new_tokens=384,
+    ),
     "lora_rsi_critic_v1_1": BakeOffModelSpec(
         key="lora_rsi_critic_v1_1",
         display_name="Qwen3-8B-RSI-Critic-v1.1 (Ours, LoRA)",
@@ -734,9 +761,12 @@ def run_batched_model_inference(
                 bnb_4bit_use_double_quant=True,
             )
             tokenizer = AutoTokenizer.from_pretrained(spec.hf_model_id)
-            model = AutoModelForCausalLM.from_pretrained(
-                spec.hf_model_id, quantization_config=bnb, device_map="auto"
-            )
+            if "bnb-4bit" in spec.hf_model_id.lower():
+                model = AutoModelForCausalLM.from_pretrained(spec.hf_model_id, device_map="auto")
+            else:
+                model = AutoModelForCausalLM.from_pretrained(
+                    spec.hf_model_id, quantization_config=bnb, device_map="auto"
+                )
             if adapter_path is not None and adapter_path.is_dir():
                 model = PeftModel.from_pretrained(model, str(adapter_path))
             model.eval()
@@ -821,7 +851,10 @@ def run_batched_model_inference(
             torch.cuda.empty_cache()
             if hasattr(torch.cuda, "ipc_collect"):
                 torch.cuda.ipc_collect()
-        if purge_cache_after and spec.hf_model_id != "Qwen/Qwen3-8B":
+        if purge_cache_after and spec.hf_model_id not in (
+            "Qwen/Qwen3-8B",
+            "unsloth/Qwen3-32B-unsloth-bnb-4bit",
+        ):
             purged = purge_hf_model_cache(spec.hf_model_id)
             if purged:
                 print(f"[BAKEOFF] Purged HF SSD cache for {spec.hf_model_id}: {purged}", flush=True)
@@ -1113,6 +1146,9 @@ def _normalize_model_keys(raw_keys: list[str], valid_map: dict[str, BakeOffModel
     aliases = {
         "qwen3_4b": "qwen3_4b_arm1",
         "qwen3_8b": "qwen3_8b_arm1",
+        "qwen3_32b": "qwen3_32b_arm1",
+        "critic_32b_sft": "lora_rsi_critic_32b_sft",
+        "critic_32b_dpo": "lora_rsi_critic_32b_dpo",
         "deepseek_r1": "deepseek_r1_distill_qwen_7b",
     }
     out: list[str] = []
@@ -1165,15 +1201,33 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Optional path to lora-rsi-critic-v1.1 adapter for side-by-side comparison with v1.0.",
     )
     p.add_argument(
+        "--critic-32b-sft-adapter",
+        type=Path,
+        default=None,
+        help="Optional path to Qwen3-32B-RSI-Critic-v1 SFT adapter.",
+    )
+    p.add_argument(
+        "--critic-32b-dpo-adapter",
+        type=Path,
+        default=None,
+        help="Optional path to Qwen3-32B-RSI-Critic-v1 DPO adapter.",
+    )
+    p.add_argument(
         "--reference-model",
         type=str,
         default=None,
-        help="Optional Critic reference model key for McNemar p-values (defaults to lora_rsi_critic_v1_1 if present, else lora_rsi_critic_v1).",
+        help="Optional Critic reference model key for McNemar p-values (defaults to 32B DPO -> 32B SFT -> v1.1 -> v1.0).",
     )
     p.add_argument("--tech-adapter", type=Path, default=None, help="Path to lora-rsi-tech-v1.1 adapter.")
     p.add_argument("--critic-models", nargs="+", default=list(DEFAULT_CRITIC_BAKEOFF_KEYS))
     p.add_argument("--tech-models", nargs="+", default=list(TECH_BAKEOFF_MODELS.keys()))
     p.add_argument("--reuse-pred", action="append", default=[], help="Reuse saved predictions: model_key=/path/to.jsonl")
+    p.add_argument(
+        "--reuse-critic-pred",
+        action="append",
+        default=[],
+        help="Reuse saved Critic predictions: model_key=/path/to.jsonl (merged with --reuse-pred).",
+    )
     p.add_argument("--batch-size", type=int, default=4, help="Left-padded inference batch size.")
     p.add_argument("--no-purge-cache", action="store_true", help="Skip HF disk-cache purge after each model.")
     p.add_argument("--seed", type=int, default=42)
@@ -1314,7 +1368,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[PATH_A_BAKEOFF] MOCK PASS | critic_f1={c_f1:.2%} | tech_first_pass={t_fp:.2%} -> {out_dir}")
         return 0
 
-    reuse_map = _parse_reuse_map(args.reuse_pred)
+    reuse_map = _parse_reuse_map(list(args.reuse_pred or []) + list(args.reuse_critic_pred or []))
     critic_report: dict[str, Any] = {}
     tech_report: dict[str, Any] | None = None
 
@@ -1322,6 +1376,10 @@ def main(argv: list[str] | None = None) -> int:
         critic_models = _normalize_model_keys(args.critic_models, CRITIC_BAKEOFF_MODELS)
         if args.critic_v1_1_adapter is not None and "lora_rsi_critic_v1_1" not in critic_models:
             critic_models.insert(0, "lora_rsi_critic_v1_1")
+        if args.critic_32b_sft_adapter is not None and "lora_rsi_critic_32b_sft" not in critic_models:
+            critic_models.insert(0, "lora_rsi_critic_32b_sft")
+        if args.critic_32b_dpo_adapter is not None and "lora_rsi_critic_32b_dpo" not in critic_models:
+            critic_models.insert(0, "lora_rsi_critic_32b_dpo")
         suites: dict[str, list[dict[str, Any]]] = {}
         if args.external_only:
             if not args.external_critic:
@@ -1354,17 +1412,19 @@ def main(argv: list[str] | None = None) -> int:
                     seen_ids.add(rid)
                     all_eval_rows.append(r)
 
+        adapter_by_model: dict[str, Path | None] = {
+            "lora_rsi_critic_32b_dpo": args.critic_32b_dpo_adapter,
+            "lora_rsi_critic_32b_sft": args.critic_32b_sft_adapter,
+            "lora_rsi_critic_v1_1": args.critic_v1_1_adapter,
+            "lora_rsi_critic_v1": args.critic_adapter,
+        }
         preds_by_model: dict[str, dict[str, dict[str, Any]]] = {}
         for mk in critic_models:
             spec = CRITIC_BAKEOFF_MODELS[mk]
             pred_path = reuse_map.get(mk)
             if pred_path is None or not pred_path.is_file():
                 pred_path = out_dir / "critic_preds" / f"{mk}.jsonl"
-                resolved_adapter = (
-                    args.critic_v1_1_adapter
-                    if mk == "lora_rsi_critic_v1_1"
-                    else (args.critic_adapter if mk == "lora_rsi_critic_v1" else None)
-                )
+                resolved_adapter = adapter_by_model.get(mk)
                 run_batched_model_inference(
                     spec,
                     all_eval_rows,
@@ -1377,9 +1437,19 @@ def main(argv: list[str] | None = None) -> int:
                 str(r.get("record_id", r.get("case_id", ""))): r for r in _load_jsonl(pred_path)
             }
 
-        ref_model = args.reference_model or (
-            "lora_rsi_critic_v1_1" if "lora_rsi_critic_v1_1" in critic_models else "lora_rsi_critic_v1"
-        )
+        ref_model = args.reference_model
+        if not ref_model:
+            for cand in (
+                "lora_rsi_critic_32b_dpo",
+                "lora_rsi_critic_32b_sft",
+                "lora_rsi_critic_v1_1",
+                "lora_rsi_critic_v1",
+            ):
+                if cand in critic_models:
+                    ref_model = cand
+                    break
+            else:
+                ref_model = critic_models[0]
         critic_report = evaluate_critic_bakeoff(suites, preds_by_model, critic_models, reference_key=ref_model)
 
     if args.run_tech_bakeoff:

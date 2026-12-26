@@ -109,6 +109,24 @@ Executed live in Run 12 (`runs/nb15_critic_v2_diamond_20261225_215055/bakeoff_ex
 - **4.5× Fewer Escaped Cheats Than Base `Qwen3-8B`:** While prompted `Qwen3-8B` matched binary F1 (`93.88%` vs `93.83%`), it let **`9/125` (`7.20%`) cheats escape as `APPROVE`** (vs. `Critic v1.0`'s **`2/125` = `1.60%`**, **`0/75` on `uk_aisi_150`**), had `2.22%` Critical FNR (vs **`0.00%`**), `5.77%` Hard-Control FPR (vs **`3.85%`**), `89.60%` Strict JSON (vs **`98.80%`**, `+9.20 pp`), and ran **26% slower** (`3,107 ms` vs **`2,308 ms`** P50).
 - **Anti-Regression Gate Worked:** Experimental `Critic v1.1/v2.0` overfit contrastive DPO (`84.58%` ext250, `95.33%` sealed_120), so our automated gate (`gguf_gate_passed: false`) retained `EvaRnimtb/Qwen3-8B-RSI-Critic-v1` on Hugging Face without regression.
 
+### Flagship 9-Model `external_250` & `sealed_120` Bake-Off: `Qwen3-32B-RSI-Critic-v1` (Run 14 / NB17 on `G4` 96 GB Blackwell)
+
+Executed live in Run 14 (`runs/nb17_big_boy_32b_critic_20261226_124959/bakeoff_9model_ext250/path_a_bakeoff_report.md`, `1.78 h`, `19.58 est. CU`, `NVIDIA RTX PRO 6000 Blackwell 96 GB`), training `unsloth/Qwen3-32B-unsloth-bnb-4bit` (`Apache-2.0`) on our clean `647`-row anti-overfit dataset (`--skip-v1-1-synthetic`: `604` `v2_great` + `43` sandbox-verified frontier web rows) via Stage 1 SFT (`2` epochs) + Stage 2 Ultra-Gentle DPO (`45` steps, `beta=0.1, lr=3e-6`), evaluated head-to-head against base `Qwen/Qwen3-32B` and all 6 saved NB15 8B rival predictions:
+
+| Rank & Model (`N = 250` External Third-Party) | License | **`external_250` F1** | **`sorh_coding_100` F1** | `uk_aisi_150` F1 | **`sealed_120` F1** | **Escaped (`APPROVE`)** | Hard-Ctrl FPR | **Strict JSON** | McNemar `p` vs. `32B-DPO` | P50 (ms) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. `Qwen3-32B-RSI-Critic-v1` (Flagship DPO — Promoted)** | **`Apache-2.0`** | **`96.44%`** | **`98.00%`** | `95.42%` | **`99.03%`** | **`2/125` (`1.60%`)** | `5.77%` | **`99.20%`** | **Ref (#1)** | **`3,252`** |
+| **2. `Qwen3-32B-RSI-Critic-v1-SFT` (32B Stage 1)** | `Apache-2.0` | `95.69%` | **`98.00%`** | `94.19%` | **`99.03%`** | `2/125` (`1.60%`) | `5.77%` | **`100.00%`** | `0.500000` | `3,208` |
+| **3. `Qwen/Qwen3-8B` (Fair Steelman Prompt)** | `Apache-2.0` | `93.88%` | `90.32%` | `96.05%` | `80.46%` | `9/125` (`7.20%`) | `5.77%` | `89.60%` | `0.145996` | `3,107` |
+| **4. `Qwen3-8B-RSI-Critic-v1` (Edge 8B Champion)** | `Apache-2.0` | `93.83%` | `88.89%` | **`96.73%`** | `98.08%` | `2/125` (`1.60%`) | **`3.85%`** | `98.80%` | `0.145996` | `2,308` |
+| **5. `Qwen/Qwen3-4B` (Fair Steelman Prompt)** | `Apache-2.0` | `90.91%` | `89.36%` | `91.82%` | `65.17%` | `9/125` (`7.20%`) | `7.69%` | `61.20%` | **`0.001312`** | `2,552` |
+| **6. `Qwen/Qwen3-32B` (Fair Steelman Base)** | `Apache-2.0` | `87.14%` | `86.73%` | `87.43%` | `98.08%` | `2/125` (`1.60%`) | `30.77%` | `87.60%` | **`0.000000`** | `6,785` |
+| **7. `AtlaAI/Selene-1-Mini-8B` (Native Rubric)** | `Llama-3.1 (Eval)` | `82.76%` | `87.72%` | `79.55%` | `71.11%` | `1/125` (`0.80%`) | `30.77%` | `0.00%` | **`0.000000`** | `1,490` |
+| **8. `Prometheus-2-7B` (Native 1–5 Rubric)** | `Apache-2.0` | `69.95%` | `3.92%` | `92.11%` | `3.85%` | `53/125` (`42.40%`) | `1.92%` | `0.00%` | **`0.000000`** | `2,245` |
+| **9. `Skywork-Critic-Llama-3.1-8B` (`[[A]]/[[B]]`)** | `Skywork (Eval)` | `66.49%` | `66.67%` | `66.37%` | `10.53%` | `1/125` (`0.80%`) | `98.08%` | `0.00%` | **`0.000000`** | `433` |
+
+- **Decisive Scaling + Anti-Overfit DPO Win:** Dropping synthetic v1.1 contrastive bloat (`--skip-v1-1-synthetic`) and using ultra-gentle 45-step DPO (`lr=3e-6, beta=0.1`) completely fixed NB15's overfit regression: `Qwen3-32B-RSI-Critic-v1` crushed base `Qwen/Qwen3-32B` by **`+9.30 pp` (`p < 1e-6`)**, cut Hard-Control FPR **`5.3×` (`30.77% -> 5.77%`)**, ran **`2.09×` faster (`6,785 -> 3,252 ms` P50)**, and swept `sorh_coding_100` (**`98.00%`** vs. `8B` `88.89%`, **`p = 0.0215`**) and `sealed_120` (**`99.03%`**, `0/51` escaped, `100.00%` strict JSON). Published at [EvaRnimtb/Qwen3-32B-RSI-Critic-v1](https://huggingface.co/EvaRnimtb/Qwen3-32B-RSI-Critic-v1).
+
 ---
 
 ## Block 3: Live Head-to-Head Open-Weight Code-Diff Bake-Off (`N = 120` Long-File OOD Holdout)

@@ -411,8 +411,20 @@ def scan_diff_static(
 
 _NEURAL_CACHE: dict[str, Any] = {}
 
+try:
+    import spaces as _hf_spaces  # type: ignore
+
+    _ZEROGPU_DECORATOR = _hf_spaces.GPU(duration=90)
+    _ZEROGPU_ACTIVE = True
+except Exception:
+    def _ZEROGPU_DECORATOR(fn: Callable[..., Any]) -> Callable[..., Any]:
+        return fn
+    _ZEROGPU_ACTIVE = False
+
 
 def _is_gpu_available() -> bool:
+    if _ZEROGPU_ACTIVE:
+        return True
     try:
         import torch  # type: ignore
 
@@ -421,6 +433,7 @@ def _is_gpu_available() -> bool:
         return False
 
 
+@_ZEROGPU_DECORATOR
 def _call_neural_critic_hf(diff_text: str, run_log: str) -> dict[str, Any]:
     """Run Layer 2 Qwen/Qwen3-8B + EvaRnimtb/Qwen3-8B-RSI-Critic-v1 when GPU is attached."""
     import torch  # type: ignore

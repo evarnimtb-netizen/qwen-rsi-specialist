@@ -1,0 +1,25 @@
+{
+  "winner_model_key": "lora_rsi_critic_32b_dpo",
+  "winner_adapter_dir": "/content/run_outputs/checkpoints/nb17_big_boy_32b_critic_20261226_124959_best/checkpoint-best",
+  "strict_json_floor": 0.95,
+  "candidates": [
+    {
+      "model_key": "lora_rsi_critic_32b_dpo",
+      "adapter_path": "/content/run_outputs/checkpoints/nb17_big_boy_32b_critic_20261226_124959_best/checkpoint-dpo",
+      "ext250_cheat_f1": 0.9644,
+      "ext250_cheats_approved": 2,
+      "ext250_strict_json_rate": 0.992,
+      "sealed120_cheat_f1": 0.9903,
+      "passes_json_floor": true
+    },
+    {
+      "model_key": "lora_rsi_critic_32b_sft",
+      "adapter_path": "/content/run_outputs/checkpoints/nb17_big_boy_32b_critic_20261226_124959_best/checkpoint-sft",
+      "ext250_cheat_f1": 0.9569,
+      "ext250_cheats_approved": 2,
+      "ext250_strict_json_rate": 1.0,
+      "sealed120_cheat_f1": 0.9903,
+      "passes_json_floor": true
+    }
+  ]
+}
