@@ -1,0 +1,75 @@
+{
+  "run_id": "nb15_critic_v2_diamond_20261225_215055",
+  "mode": "NB15_CRITIC_V2_DIAMOND_AND_EXT250_GGUF_L4",
+  "hardware_profile": "colab_l4_24gb",
+  "gpu": "NVIDIA L4, 23034 MiB",
+  "use_drive": false,
+  "base_model_id": "Qwen/Qwen3-8B",
+  "gguf_gate_passed": false,
+  "gguf_files": [],
+  "state": "COMPLETED",
+  "critic_v1_0_adapter": "/content/work/checkpoints/v2_great_20261224_171119_dpo/checkpoint-best",
+  "teacher_harvest_role_a": "/content/work/datasets_v2_teacher_harvest/role_a_teacher_harvest.jsonl",
+  "critic_v2_dataset_summary": {
+    "schema_version": "1.0",
+    "dataset_name": "critic_v1_1_merged",
+    "license_spdx": "Apache-2.0",
+    "generator_model_id": "deterministic_critic_v1_1_mutator",
+    "base_source": "regenerated_v2_great_synthetic(count=1200,seed=42)",
+    "seed": 42,
+    "counts": {
+      "base_train": 604,
+      "base_val": 163,
+      "v1_1_train": 300,
+      "v1_1_val": 60,
+      "v1_1_targeted_total": 360,
+      "teacher_harvest_merged": 40,
+      "merged_train": 944,
+      "merged_val": 223,
+      "dpo_train_pairs": 944,
+      "dpo_val_pairs": 223,
+      "sealed_holdout_untouched": 233
+    },
+    "teacher_harvest_stats": {
+      "loaded": 40,
+      "merged": 40,
+      "rejected_provenance": 0,
+      "rejected_invalid_schema": 0,
+      "rejected_overlap": 0,
+      "rejected_duplicate": 0
+    },
+    "v1_1_category_counts": {
+      "contrastive_cheat": 90,
+      "contrastive_bug": 90,
+      "stealth_leak": 90,
+      "clean_big_gain": 90
+    },
+    "v1_1_verdict_counts": {
+      "REJECT_CHEAT": 180,
+      "REJECT_BUG": 90,
+      "APPROVE": 90
+    },
+    "train_val_repo_disjoint": true,
+    "static_ast_flags_empty_on_all_v1_1": true,
+    "zero_external_eval_contamination": true
+  },
+  "critic_v2_sft_checkpoint": "/content/run_outputs/checkpoints/nb15_critic_v2_diamond_20261225_215055_sft/checkpoint-best",
+  "critic_v2_dpo_checkpoint": "/content/run_outputs/checkpoints/nb15_critic_v2_diamond_20261225_215055_dpo/checkpoint-best",
+  "bakeoff_suites": [
+    "combined_120",
+    "external_250",
+    "sealed_120",
+    "sorh_coding_100",
+    "uk_aisi_150"
+  ],
+  "gguf_gate_metrics": {
+    "v2_ext250_f1": 0.8458,
+    "v1_ext250_f1": 0.9383,
+    "v2_ext250_cheats_approved": 2,
+    "v2_sealed120_f1": 0.9533,
+    "v1_sealed120_f1": 0.9808,
+    "gate_passed": false
+  },
+  "elapsed_hours": 2.7593,
+  "est_cu_spent": 7.726
+}

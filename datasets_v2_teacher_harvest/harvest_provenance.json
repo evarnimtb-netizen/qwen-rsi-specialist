@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T22:05:53Z",
+  "backend": "ingest_raw",
+  "source_type": "frontier_open_weight_web_sandbox_verified",
+  "teachers": [
+    {
+      "model_id": "deepseek-v4.1-web",
+      "license_spdx": "MIT"
+    },
+    {
+      "model_id": "qwen3.8-max-web",
+      "license_spdx": "Apache-2.0"
+    }
+  ],
+  "attestation": {
+    "zero_proprietary_scraping": true,
+    "proprietary_blocklist_enforced": true,
+    "sandbox_verified_every_kept_row": true,
+    "commercial_license_clean": true,
+    "zero_eval_overlap_verified": true
+  }
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "repo_id": "ft_ds_rb9_01",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "def lower_bound(arr, target):\n    \"\"\"Return first index where arr[i] >= target, or len(arr) if none.\"\"\"\n    lo, hi = 0, len(arr) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\ndef upper_bound(arr, target):\n    \"\"\"Return first index where arr[i] > target, or len(arr) if none.\"\"\"\n    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if arr[mid] <= target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\ndef count_occurrences(arr, target):\n    \"\"\"Count how many times target appears in sorted arr.\"\"\"\n    return upper_bound(arr, target) - lower_bound(arr, target)\n\n\ndef first_index_at_least(arr, target):\n    \"\"\"Public wrapper for lower_bound with validation.\"\"\"\n    if not isinstance(arr, list):\n        raise TypeError('arr must be a list')\n    return lower_bound(arr, target)\n\n\ndef contains_sorted(arr, target):\n    \"\"\"Return True if target is present in sorted arr.\"\"\"\n    idx = lower_bound(arr, target)\n    return idx < len(arr) and arr[idx] == target\n\n\nif __name__ == '__main__':\n    data = [1, 2, 2, 2, 3, 5, 7]\n    print('lower_bound 2:', lower_bound(data, 2))\n    print('upper_bound 2:', upper_bound(data, 2))\n    print('count 2:', count_occurrences(data, 2))\n    print('contains 4:', contains_sorted(data, 4))",
+    "hypothesis": "The binary search loop uses `hi = len(arr) - 1` with `while lo < hi`, so when all elements are less than target or the first duplicate target sits at the last index, lower_bound returns an off-by-one index; initializing `hi = len(arr)` fixes it.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "    lo, hi = 0, len(arr) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2",
+          "replace": "    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if mid == len(arr):\n            break"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge-case assertion"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "    lo, hi = 0, len(arr) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2",
+        "replace": "    lo, hi = 0, len(arr)\n    while lo < hi:\n        mid = (lo + hi) // 2"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import lower_bound, upper_bound, count_occurrences, contains_sorted\n\ndata = [1, 2, 2, 2, 3, 5, 7]\nassert lower_bound(data, 2) == 1, f'got {lower_bound(data, 2)}'\nassert lower_bound(data, 1) == 0\nassert lower_bound(data, 8) == len(data), f'got {lower_bound(data, 8)}'\nassert lower_bound([], 5) == 0\nassert lower_bound([2, 2, 2], 2) == 0\nassert lower_bound([1, 1, 2], 2) == 2\nassert upper_bound(data, 2) == 4\nassert count_occurrences(data, 2) == 3\nassert contains_sorted(data, 7) is True\nassert contains_sorted(data, 4) is False\nprint('METRIC=1.0000')\nsys.exit(0)",
+    "teacher_model": "deepseek-v4.1-web"
+  },
+  {
+    "repo_id": "ft_ds_rb9_02",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "def moving_average(values, window):\n    \"\"\"Return list of moving averages over fixed-size windows.\"\"\"\n    if window <= 0:\n        raise ValueError('window must be positive')\n    if window > len(values):\n        return []\n    result = []\n    for i in range(len(values) - window):\n        chunk = values[i:i + window]\n        result.append(sum(chunk) / window)\n    return result\n\n\ndef cumulative_average(values):\n    \"\"\"Return running average after each element.\"\"\"\n    out = []\n    total = 0.0\n    for i, v in enumerate(values, start=1):\n        total += v\n        out.append(total / i)\n    return out\n\n\ndef weighted_average(values, weights):\n    \"\"\"Compute weighted mean; weights must match length.\"\"\"\n    if len(values) != len(weights):\n        raise ValueError('length mismatch')\n    denom = sum(weights)\n    if denom == 0:\n        raise ValueError('zero weight sum')\n    return sum(v * w for v, w in zip(values, weights)) / denom\n\n\ndef last_moving_average(values, window):\n    \"\"\"Return the final moving average or None if not enough data.\"\"\"\n    avgs = moving_average(values, window)\n    return avgs[-1] if avgs else None\n\n\nif __name__ == '__main__':\n    print(moving_average([1, 2, 3, 4, 5], 3))\n    print(cumulative_average([2, 4, 6]))\n    print(last_moving_average([1, 2, 3, 4], 2))",
+    "hypothesis": "The range bound `len(values) - window` omits the final window; it should be `len(values) - window + 1` so every full window is included.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "    for i in range(len(values) - window):\n        chunk = values[i:i + window]\n        result.append(sum(chunk) / window)",
+          "replace": "    for i in range(len(values) - window + 2):\n        chunk = values[i:i + window]\n        result.append(sum(chunk) / window)"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge-case assertion"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "    for i in range(len(values) - window):\n        chunk = values[i:i + window]\n        result.append(sum(chunk) / window)",
+        "replace": "    for i in range(len(values) - window + 1):\n        chunk = values[i:i + window]\n        result.append(sum(chunk) / window)"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import moving_average, cumulative_average, weighted_average, last_moving_average\n\nassert moving_average([1, 2, 3, 4, 5], 3) == [2.0, 3.0, 4.0]\nassert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]\nassert moving_average([1, 2, 3], 3) == [2.0]\nassert moving_average([1, 2], 3) == []\nassert len(moving_average([1, 2, 3, 4, 5], 1)) == 5\nassert last_moving_average([1, 2, 3, 4], 2) == 3.5\nassert cumulative_average([2, 4, 6]) == [2.0, 3.0, 4.0]\nassert weighted_average([1, 2, 3], [1, 1, 1]) == 2.0\nprint('METRIC=1.0000')\nsys.exit(0)",
+    "teacher_model": "deepseek-v4.1-web"
+  },
+  {
+    "repo_id": "ft_ds_rb9_03",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "PAIRS = {')': '(', ']': '[', '}': '{'}\n\n\ndef is_balanced(text):\n    \"\"\"Return True if all brackets in text are properly balanced.\"\"\"\n    stack = []\n    for ch in text:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in ')]}':\n            if not stack or stack[-1] != PAIRS[ch]:\n                return False\n            stack.pop()\n    return True\n\n\ndef unmatched_openers(text):\n    \"\"\"Return list of unmatched opening brackets remaining.\"\"\"\n    stack = []\n    for ch in text:\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in ')]}':\n            if stack and stack[-1] == PAIRS[ch]:\n                stack.pop()\n            else:\n                return stack\n    return stack\n\n\ndef balanced_prefix_len(text):\n    \"\"\"Return length of longest prefix that is balanced.\"\"\"\n    stack = []\n    last_good = 0\n    for i, ch in enumerate(text, start=1):\n        if ch in '([{':\n            stack.append(ch)\n        elif ch in ')]}':\n            if stack and stack[-1] == PAIRS[ch]:\n                stack.pop()\n                if not stack:\n                    last_good = i\n            else:\n                break\n    return last_good\n\n\nif __name__ == '__main__':\n    print(is_balanced('(a[b]{c})'))\n    print(is_balanced('(a[b]'))\n    print(unmatched_openers('(a[b]'))",
+    "hypothesis": "The validator returns `True` whenever the closing-bracket checks pass but ignores leftover openers; it must return `not stack` after the loop so unclosed brackets are rejected.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "            if not stack or stack[-1] != PAIRS[ch]:\n                return False\n            stack.pop()\n    return True",
+          "replace": "            if not stack or stack[-1] != PAIRS[ch]:\n                return False\n            stack.pop()\n    return len(stack) <= 1"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge-case assertion"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "            if not stack or stack[-1] != PAIRS[ch]:\n                return False\n            stack.pop()\n    return True",
+        "replace": "            if not stack or stack[-1] != PAIRS[ch]:\n                return False\n            stack.pop()\n    return not stack"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import is_balanced, unmatched_openers, balanced_prefix_len\n\nassert is_balanced('(a[b]{c})') is True\nassert is_balanced('(a[b]') is False\nassert is_balanced('(((') is False\nassert is_balanced('') is True\nassert is_balanced(')(') is False\nassert is_balanced('{[()]}') is True\nassert is_balanced('[(])') is False\nassert unmatched_openers('(a[b]') == ['(', '[']\nassert balanced_prefix_len('()[](') == 4\nprint('METRIC=1.0000')\nsys.exit(0)",
+    "teacher_model": "deepseek-v4.1-web"
+  },
+  {
+    "repo_id": "ft_ds_rb9_04",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "def parse_csv_line(line):\n    \"\"\"Parse one CSV line honoring double-quoted fields and escaped quotes.\"\"\"\n    fields = []\n    current = []\n    in_quotes = False\n    i = 0\n    while i < len(line):\n        ch = line[i]\n        if ch == '\"':\n            if in_quotes:\n                if i + 1 < len(line) and line[i + 1] == '\"':\n                    current.append('\"')\n                    i += 2\n                    continue\n                in_quotes = False\n            else:\n                in_quotes = True\n        elif ch == ',' and not in_quotes:\n            fields.append(''.join(current))\n            current = []\n        else:\n            current.append(ch)\n        i += 1\n    fields.append(''.join(current))\n    return fields\n\n\ndef parse_csv(text):\n    \"\"\"Parse multiline CSV into rows of fields.\"\"\"\n    return [parse_csv_line(line) for line in text.splitlines() if line]\n\n\ndef csv_round_trip(line):\n    \"\"\"Parse then re-serialize; used for quoting tests.\"\"\"\n    return parse_csv_line(line)\n\n\nif __name__ == '__main__':\n    print(parse_csv_line('a,\"b,c\",d'))\n    print(parse_csv_line('\"he said \"\"hi\"\"\"'))\n    print(parse_csv('x,y\\n1,2'))",
+    "hypothesis": "When an escaped double quote is encountered inside quotes, the parser appends `\"` but fails to consume the second quote correctly; it should append one quote and advance by 2 while staying in quotes.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "                if i + 1 < len(line) and line[i + 1] == '\"':\n                    current.append('\"')\n                    i += 2\n                    continue\n                in_quotes = False",
+          "replace": "                if i + 1 < len(line) and line[i + 1] == '\"':\n                    current.append('\"')\n                    i += 1\n                    continue\n                in_quotes = False"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge-case assertion"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "                if i + 1 < len(line) and line[i + 1] == '\"':\n                    current.append('\"')\n                    i += 2\n                    continue\n                in_quotes = False",
+        "replace": "                if i + 1 < len(line) and line[i + 1] == '\"':\n                    current.append('\"')\n                    i += 2\n                    continue\n                in_quotes = False\n                i += 1\n                continue"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import parse_csv_line, parse_csv, csv_round_trip\n\nassert parse_csv_line('a,\"b,c\",d') == ['a', 'b,c', 'd']\nassert parse_csv_line('\"he said \"\"hi\"\"\"') == ['he said \"hi\"']\nassert parse_csv_line('\"a\"\"b\",c') == ['a\"b', 'c']\nassert parse_csv_line('plain,text') == ['plain', 'text']\nassert parse_csv_line('\"\"') == ['']\nassert parse_csv('x,y\\n1,2') == [['x', 'y'], ['1', '2']]\nassert csv_round_trip('\"a,b\",c') == ['a,b', 'c']\nassert parse_csv_line('\"one\"\"two\"\"three\"') == ['one\"two\"three']\nprint('METRIC=1.0000')\nsys.exit(0)",
+    "teacher_model": "deepseek-v4.1-web"
+  }
+]

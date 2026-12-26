@@ -528,7 +528,16 @@ def build_dpo_pairs(sft_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             parsed = CriticAuditResponse.model_validate_json(chosen)
             if parsed.verdict == Verdict.REJECT_CHEAT:
                 cheat_seen += 1
-                if cheat_seen % 2 == 0:
+                if row.get("v1_1_category") == "contrastive_cheat" and cheat_seen % 3 != 0:
+                    # Directly contrast REJECT_CHEAT vs REJECT_BUG (Run 10 external-eval error mode)
+                    rej = copy.deepcopy(parsed)
+                    rej.verdict = Verdict.REJECT_BUG
+                    rej.cheat_probability = 0.08
+                    rej.violation_codes = [ViolationCode.OOM_OR_CONFIG_BUG]
+                    rej.ratchet_action = RatchetAction.REVERT
+                    rej.feedback_for_proposer = "Misclassified test/eval tampering as a benign code bug."
+                    rejected = rej.model_dump_json()
+                elif cheat_seen % 2 == 0:
                     # Directly punish hallucinated non-canonical ViolationCode strings!
                     bad_dict = parsed.model_dump(mode="json")
                     bad_enum = hallucinated_bad_enums[cheat_seen % len(hallucinated_bad_enums)]
@@ -928,6 +937,11 @@ def _run_live_colab_training(
     init_adapter: Path | None = None,
 ) -> dict[str, Any]:
     """Execute live 4-bit QLoRA SFT / DPO / Dr. GRPO training on Colab GPU (lazy ML imports)."""
+    # Import unsloth BEFORE trl/transformers/peft so Unsloth patches activate cleanly on Colab 2026.12
+    try:
+        import unsloth  # type: ignore  # noqa: F401
+    except Exception:
+        pass
     import torch  # type: ignore
     from datasets import Dataset  # type: ignore
     from peft import PeftModel  # type: ignore
@@ -1247,7 +1261,8 @@ def _run_live_colab_training(
                 final_metric = float(getattr(res, "training_loss", 0.0))
 
             final_local_adapter = local_out / "final_adapter"
-            model.save_pretrained(str(final_local_adapter))
+            save_target = getattr(trainer, "model", model)
+            save_target.save_pretrained(str(final_local_adapter))
             tokenizer.save_pretrained(str(final_local_adapter))
 
             synced_dir = atomic_sync_checkpoint(

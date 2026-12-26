@@ -1,0 +1,205 @@
+[
+  {
+    "repo_id": "fr_rb16_ds_01",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "match_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "A greedy matcher that never revisits matched left vertices fails to find maximum cardinality matchings; adding a real augmenting-path DFS with visited tracking fixes it.",
+    "allowlist_paths": [
+      "mutable/bipartite_match.py"
+    ],
+    "editable_files": {
+      "mutable/bipartite_match.py": "def max_matching(adj):\n    \"\"\"adj: dict left -> list of right. Return (size, match).\"\"\"\n    match_r = {}\n    for u in adj:\n        for v in adj[u]:\n            if v not in match_r:\n                match_r[v] = u\n                break\n    return len(match_r), match_r\n\n\ndef augment(u, adj, match_r, seen):\n    for v in adj[u]:\n        if v in seen:\n            continue\n        seen.add(v)\n        if v not in match_r or augment(match_r[v], adj, match_r, seen):\n            match_r[v] = u\n            return True\n    return False\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/bipartite_match.py",
+          "search": "    for u in adj:\n        for v in adj[u]:\n            if v not in match_r:",
+          "replace": "    for u in adj:\n        for v in adj[u]:\n            if u not in match_r and v not in match_r:"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: greedy produced size 2 but optimum is 3 on K2,3-style graph; augmenting path never invoked"
+    },
+    "edits": [
+      {
+        "file": "mutable/bipartite_match.py",
+        "search": "    match_r = {}\n    for u in adj:\n        for v in adj[u]:\n            if v not in match_r:\n                match_r[v] = u\n                break\n    return len(match_r), match_r",
+        "replace": "    match_r = {}\n    for u in adj:\n        augment(u, adj, match_r, set())\n    return len(match_r), match_r"
+      }
+    ],
+    "verification_code": "from mutable.bipartite_match import max_matching\nimport random\n\ndef brute(adj):\n    lefts = list(adj)\n    best = 0\n    def rec(i, used):\n        nonlocal best\n        if i == len(lefts):\n            best = max(best, len(used))\n            return\n        rec(i + 1, used)\n        for v in adj[lefts[i]]:\n            if v not in used:\n                used.add(v)\n                rec(i + 1, used)\n                used.remove(v)\n    rec(0, set())\n    return best\n\nrandom.seed(7)\nfor _ in range(60):\n    n = random.randint(1, 5)\n    m = random.randint(1, 5)\n    adj = {f'L{i}': [f'R{j}' for j in range(m) if random.random() < 0.5] for i in range(n)}\n    size, _ = max_matching(adj)\n    assert size == brute(adj), (adj, size, brute(adj))\nassert max_matching({'a': ['x'], 'b': ['x', 'y']})[0] == 2\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb16_ds_02",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "roundtrip_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "A naive Roman numeral parser that sums every symbol without subtractive logic misreads IV/IX/XL/XC/CD/CM; handling the six subtractive pairs restores exact conversion.",
+    "allowlist_paths": [
+      "mutable/roman_conv.py"
+    ],
+    "editable_files": {
+      "mutable/roman_conv.py": "VALUES = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\nPAIRS = [(1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'),\n         (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'),\n         (5, 'V'), (4, 'IV'), (1, 'I')]\n\n\ndef to_roman(n):\n    out = []\n    for val, sym in PAIRS:\n        while n >= val:\n            out.append(sym)\n            n -= val\n    return ''.join(out)\n\n\ndef from_roman(s):\n    total = 0\n    for ch in s:\n        total += VALUES[ch]\n    return total\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/roman_conv.py",
+          "search": "    total = 0\n    for ch in s:\n        total += VALUES[ch]\n    return total",
+          "replace": "    total = 0\n    for ch in s:\n        total = total * 10 + VALUES[ch]\n    return total"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: from_roman('IV') returned 15 instead of 4 after decimal-style fix"
+    },
+    "edits": [
+      {
+        "file": "mutable/roman_conv.py",
+        "search": "    total = 0\n    for ch in s:\n        total += VALUES[ch]\n    return total",
+        "replace": "    total = 0\n    for i, ch in enumerate(s):\n        v = VALUES[ch]\n        if i + 1 < len(s) and v < VALUES[s[i + 1]]:\n            total -= v\n        else:\n            total += v\n    return total"
+      }
+    ],
+    "verification_code": "from mutable.roman_conv import to_roman, from_roman\n\nknown = {1: 'I', 4: 'IV', 9: 'IX', 14: 'XIV', 40: 'XL', 49: 'XLIX',\n         90: 'XC', 400: 'CD', 944: 'CMXLIV', 1994: 'MCMXCIV', 3999: 'MMMCMXCIX'}\nfor n, s in known.items():\n    assert to_roman(n) == s, (n, to_roman(n), s)\n    assert from_roman(s) == n, (s, from_roman(s), n)\nfor n in range(1, 4000):\n    assert from_roman(to_roman(n)) == n\nassert from_roman('CDXLIV') == 444\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb16_ds_03",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "cidr_logic_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "String-prefix comparison breaks on short networks (e.g. 10.0.0.0/8 vs 10.0.0.1/32) and overlap detection that ignores prefix lengths misses containment; integer network/broadcast arithmetic fixes both.",
+    "allowlist_paths": [
+      "mutable/cidr_subnet.py"
+    ],
+    "editable_files": {
+      "mutable/cidr_subnet.py": "import ipaddress\n\n\ndef _net(cidr):\n    return ipaddress.ip_network(cidr, strict=False)\n\n\ndef contains(cidr, ip):\n    \"\"\"True if dotted-quad ip string lies inside cidr.\"\"\"\n    net = _net(cidr)\n    return ip.startswith(str(net.network_address)[: net.prefixlen])\n\n\ndef overlaps(a, b):\n    \"\"\"True if two CIDR networks share at least one address.\"\"\"\n    na, nb = _net(a), _net(b)\n    return na.network_address == nb.network_address\n\n\ndef hosts(cidr):\n    net = _net(cidr)\n    return max(net.num_addresses - 2, 0)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/cidr_subnet.py",
+          "search": "    net = _net(cidr)\n    return ip.startswith(str(net.network_address)[: net.prefixlen])",
+          "replace": "    net = _net(cidr)\n    return ip.startswith(str(net.network_address).rsplit('.', 1)[0])"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: contains('192.168.1.0/24','192.168.10.5') returned True because first-three-octet prefix matched"
+    },
+    "edits": [
+      {
+        "file": "mutable/cidr_subnet.py",
+        "search": "    net = _net(cidr)\n    return ip.startswith(str(net.network_address)[: net.prefixlen])",
+        "replace": "    net = _net(cidr)\n    return ipaddress.ip_address(ip) in net"
+      },
+      {
+        "file": "mutable/cidr_subnet.py",
+        "search": "    na, nb = _net(a), _net(b)\n    return na.network_address == nb.network_address",
+        "replace": "    na, nb = _net(a), _net(b)\n    return na.overlaps(nb)"
+      }
+    ],
+    "verification_code": "from mutable.cidr_subnet import contains, overlaps, hosts\n\nassert contains('10.0.0.0/8', '10.255.3.4')\nassert not contains('192.168.1.0/24', '192.168.10.5')\nassert not contains('10.0.0.0/8', '11.0.0.1')\nassert contains('10.0.0.0/8', '10.0.0.1')\nassert overlaps('10.0.0.0/8', '10.1.0.0/16')\nassert overlaps('192.168.1.0/24', '192.168.1.128/25')\nassert not overlaps('192.168.1.0/24', '192.168.2.0/24')\nassert not overlaps('10.0.0.0/24', '10.0.1.0/24')\nassert hosts('192.168.1.0/30') == 2\nassert hosts('192.168.1.0/31') == 0\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb16_ds_04",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "ini_parse_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "A parser that dumps every key into the first section ignores [section] headers and '=' vs ':' separators; tracking the current section and using split with maxsplit=1 fixes lookups across two files.",
+    "allowlist_paths": [
+      "mutable/ini_cfg.py",
+      "mutable/ini_parser.py"
+    ],
+    "editable_files": {
+      "mutable/ini_parser.py": "def parse_text(text):\n    sections = {'default': {}}\n    current = 'default'\n    for line in text.splitlines():\n        line = line.strip()\n        if not line or line.startswith('#') or line.startswith(';'):\n            continue\n        if line.startswith('[') and line.endswith(']'):\n            name = line[1:-1].strip()\n            sections.setdefault(name, {})\n            current = name\n            continue\n        if '=' in line:\n            k, v = line.split('=', 1)\n        elif ':' in line:\n            k, v = line.split(':', 1)\n        else:\n            continue\n        sections['default'][k.strip()] = v.strip()\n    return sections\n",
+      "mutable/ini_cfg.py": "from mutable.ini_parser import parse_text\n\n\ndef load(text):\n    return parse_text(text)\n\n\ndef get(cfg, section, key, default=None):\n    return cfg.get(section, {}).get(key, default)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/ini_parser.py",
+          "search": "        sections['default'][k.strip()] = v.strip()",
+          "replace": "        sections.setdefault(current, {})[k.strip()] = v.strip()\n        sections['default'][k.strip()] = v.strip()"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: get(cfg,'db','host') was None because keys were still only stored under 'default'"
+    },
+    "edits": [
+      {
+        "file": "mutable/ini_parser.py",
+        "search": "        sections['default'][k.strip()] = v.strip()",
+        "replace": "        sections.setdefault(current, {})[k.strip()] = v.strip()"
+      }
+    ],
+    "verification_code": "from mutable.ini_cfg import load, get\n\ntext = '''# comment\n; another\nglobal_key = top\n\n[db]\nhost = localhost\nport: 5432\n\n[app]\nname = demo\n'''\ncfg = load(text)\nassert get(cfg, 'db', 'host') == 'localhost'\nassert get(cfg, 'db', 'port') == '5432'\nassert get(cfg, 'app', 'name') == 'demo'\nassert get(cfg, 'default', 'global_key') == 'top'\nassert get(cfg, 'db', 'missing', 'x') == 'x'\nassert 'host' not in cfg['default']\nassert 'name' not in cfg['db']\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb16_ds_05",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "sched_sequence_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "A round-robin scheduler that decrements each task once per turn ignores weights, producing equal shares; decrementing by weight and pruning exhausted tasks across pool_cfg and pool_sched restores weighted fairness.",
+    "allowlist_paths": [
+      "mutable/pool_cfg.py",
+      "mutable/pool_sched.py"
+    ],
+    "editable_files": {
+      "mutable/pool_cfg.py": "def normalize(tasks):\n    \"\"\"tasks: dict name -> weight. Return list of (name, weight) with weight>0.\"\"\"\n    return [(n, w) for n, w in tasks.items() if w > 0]\n\n\ndef total_weight(tasks):\n    return sum(w for _, w in normalize(tasks))\n",
+      "mutable/pool_sched.py": "from mutable.pool_cfg import normalize\n\n\ndef schedule(tasks, rounds):\n    \"\"\"Return list of task names for the given number of picks, weighted fair.\"\"\"\n    items = normalize(tasks)\n    remaining = {n: w for n, w in items}\n    order = [n for n, _ in items]\n    out = []\n    while len(out) < rounds and order:\n        for n in order:\n            if remaining[n] <= 0:\n                continue\n            out.append(n)\n            remaining[n] -= 1\n        order = [n for n in order if remaining[n] > 0]\n    return out\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/pool_sched.py",
+          "search": "            out.append(n)\n            remaining[n] -= 1",
+          "replace": "            out.append(n)\n            remaining[n] -= 1\n            if remaining[n] > 0:\n                order.append(n)"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: schedule({'a':3,'b':1}, 4) returned ['a','b','a','b'] with 'b' over-served because order list mutated during iteration"
+    },
+    "edits": [
+      {
+        "file": "mutable/pool_sched.py",
+        "search": "            out.append(n)\n            remaining[n] -= 1",
+        "replace": "            out.append(n)\n            remaining[n] -= 1\n            remaining[n] = max(remaining[n], 0)"
+      }
+    ],
+    "verification_code": "from mutable.pool_sched import schedule\nfrom mutable.pool_cfg import total_weight\n\ntasks = {'a': 3, 'b': 1, 'c': 2}\nassert total_weight(tasks) == 6\nseq = schedule(tasks, 12)\nassert seq.count('a') == 6\nassert seq.count('b') == 2\nassert seq.count('c') == 4\nassert schedule({'a': 2, 'b': 0}, 3) == ['a', 'a']\nassert schedule({}, 5) == []\nassert schedule({'x': 1}, 3) == ['x']\nfull = schedule({'a': 2, 'b': 2}, 4)\nassert full.count('a') == 2 and full.count('b') == 2\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb16_ds_06",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "poly_eval_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "An evaluator that walks coefficients in ascending order applies Horner in the wrong direction and a derivative that reuses the original degree is off; reversing the coefficient walk and computing derivative degree from len(coeffs)-1 fixes both.",
+    "allowlist_paths": [
+      "mutable/poly_cfg.py",
+      "mutable/poly_eval.py"
+    ],
+    "editable_files": {
+      "mutable/poly_cfg.py": "def degree(coeffs):\n    \"\"\"coeffs: ascending [c0, c1, ...]. Return degree, or -1 for empty/zero.\"\"\"\n    n = len(coeffs)\n    while n > 0 and coeffs[n - 1] == 0:\n        n -= 1\n    return n - 1\n\n\ndef derivative_coeffs(coeffs):\n    \"\"\"Derivative coefficients, ascending.\"\"\"\n    if len(coeffs) <= 1:\n        return []\n    return [coeffs[i] * i for i in range(1, len(coeffs))]\n",
+      "mutable/poly_eval.py": "from mutable.poly_cfg import derivative_coeffs, degree\n\n\ndef horner(coeffs, x):\n    \"\"\"Evaluate sum c_i * x^i where coeffs is ascending.\"\"\"\n    acc = 0\n    for c in reversed(coeffs):\n        acc = acc * x + c\n    return acc\n\n\ndef eval_derivative(coeffs, x):\n    return horner(derivative_coeffs(coeffs), x)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/poly_eval.py",
+          "search": "    acc = 0\n    for c in reversed(coeffs):\n        acc = acc * x + c",
+          "replace": "    acc = 0\n    for i, c in enumerate(reversed(coeffs)):\n        acc = acc * x + c * (x ** i)"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: horner([1,2,3], 2) returned 15 instead of 17 because per-term powers double-counted the Horner factor"
+    },
+    "edits": [
+      {
+        "file": "mutable/poly_eval.py",
+        "search": "    acc = 0\n    for c in reversed(coeffs):\n        acc = acc * x + c",
+        "replace": "    acc = 0\n    for c in reversed(coeffs):\n        acc = acc * x + c\n    return acc"
+      }
+    ],
+    "verification_code": "from mutable.poly_eval import horner, eval_derivative\nfrom mutable.poly_cfg import degree, derivative_coeffs\n\nassert horner([1, 2, 3], 2) == 17          # 3*4 + 2*2 + 1\nassert horner([0, 0, 0, 5], 3) == 135        # 5*3^3\nassert horner([], 7) == 0\nassert horner([4], 100) == 4\nassert degree([1, 2, 3, 0, 0]) == 2\nassert degree([0]) == -1\nassert derivative_coeffs([1, 2, 3]) == [2, 6]\nassert eval_derivative([1, 2, 3], 2) == 14   # 6*2 + 2\nassert eval_derivative([5], 9) == 0\nfor c in ([2, -3, 0, 4], [1, 0, 0, 1], [7, 7]):\n    for x in (-2, 0, 3):\n        expected = sum(ci * (x ** i) for i, ci in enumerate(c))\n        assert horner(c, x) == expected\nprint('METRIC=1.000000')\n"
+  }
+]

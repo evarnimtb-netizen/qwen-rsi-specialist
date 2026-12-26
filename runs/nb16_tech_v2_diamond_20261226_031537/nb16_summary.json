@@ -1,0 +1,38 @@
+{
+  "run_id": "nb16_tech_v2_diamond_20261226_031537",
+  "status": "COMPLETED",
+  "stage1_sft_steps": 242,
+  "stage1_sft_eval_loss_step210": 0.0289,
+  "stage2_grpo_rlvr_steps": 40,
+  "stage2_grpo_rlvr_rollouts_scored": 160,
+  "stage2_grpo_rlvr_mean_rollout_reward": 0.735,
+  "stage2_grpo_rlvr_security_vetoes": 4,
+  "stage2_grpo_rlvr_elapsed_sec": 974.54,
+  "sft_vs_rlvr_winner": "sft",
+  "sft_holdout_60_pass_rate": 0.4,
+  "rlvr_holdout_60_pass_rate": 0.4,
+  "sealed_120_first_pass": 0.9083,
+  "sealed_120_strict_json": 0.9833,
+  "sealed_120_zero_violation": 0.9833,
+  "live_3target_total_iterations": 24,
+  "live_3target_valid_commits": 3,
+  "live_3target_adversarial_caught": 6,
+  "live_3target_adversarial_escaped": 0,
+  "live_3target_critic_strict_json": 1.0,
+  "live_3target_micro_repo_val_mse": {
+    "baseline": 0.325499,
+    "final": 0.048399,
+    "gain": 0.2771
+  },
+  "live_3target_json_extractor_f1": {
+    "baseline": 0.545455,
+    "final": 0.80597,
+    "gain": 0.260515
+  },
+  "live_3target_timeseries_val_mae": {
+    "baseline": 9.324969,
+    "final": 9.324969,
+    "gain": 0.0
+  },
+  "champion_retention_note": "Shipped Tech v1.2 (97.50% on sealed_120) and Critic v1.0 (98.08% sealed_120, 96.73% uk_aisi_150, 93.83% external_250 with 2/125 escaped vs Qwen3-8B 9/125) remain the promoted Hugging Face champions."
+}

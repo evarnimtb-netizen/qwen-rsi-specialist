@@ -495,6 +495,70 @@ class TestConfigsAndNotebooks(unittest.TestCase):
                 self.assertIn("atomic_sync_checkpoint", joined_code)
                 self.assertIn("run_with_oom_fallback", joined_code)
 
+    def test_v2_diamond_notebooks_14_15_16_safety_and_dual_mode(self) -> None:
+        nb_dir = PROJECT_ROOT / "notebooks"
+        specs = (
+            (
+                "14_multi_teacher_32b_harvest_l4.ipynb",
+                "MAX_CU_BUDGET = 6.5",
+                "MAX_WALL_HOURS = 1.6",
+                "/content/colab_nb14_bundle.tar.gz",
+                "--max-wall-minutes",
+            ),
+            (
+                "15_critic_v2_diamond_and_ext250_gguf_l4.ipynb",
+                "MAX_CU_BUDGET = 8.5",
+                "MAX_WALL_HOURS = 3.0",
+                "/content/colab_nb15_bundle.tar.gz",
+                "gguf_gate_passed",
+            ),
+            (
+                "16_tech_v2_diamond_rlvr_and_3target_rsi_l4.ipynb",
+                "MAX_CU_BUDGET = 10.5",
+                "MAX_WALL_HOURS = 3.5",
+                "/content/colab_nb16_bundle.tar.gz",
+                "timeseries_forecaster_target",
+            ),
+        )
+        for name, cu_tok, wall_tok, bundle_tok, marker_tok in specs:
+            path = nb_dir / name
+            self.assertTrue(path.is_file(), f"Missing {path}")
+            nb = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(nb.get("nbformat"), 4)
+            md_txt = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "markdown")
+            code_parts = []
+            for idx, c in enumerate(nb["cells"]):
+                if c["cell_type"] == "code":
+                    src = "".join(c["source"])
+                    ast.parse(src, filename=f"{name}#cell{idx}")
+                    code_parts.append(src)
+            code_txt = "\n".join(code_parts)
+            self.assertNotIn("![", md_txt)
+            for req in (
+                "OBSERVED_CU_PER_HR = 2.8",
+                cu_tok,
+                wall_tok,
+                bundle_tok,
+                marker_tok,
+                "AUTO_UNASSIGN = True",
+                "DOWNLOAD_WAIT_SEC = 720",
+                "unassign_runtime_safely",
+                "ComputeGuardWatchdog",
+                "pytest",
+            ):
+                self.assertIn(req, code_txt, f"Missing {req!r} in {name}")
+
+        # NB14 passes --max-wall-minutes 85 and NB15 resolves both Critic v1.0 & teacher harvest in Cell 1
+        nb14 = json.loads((nb_dir / "14_multi_teacher_32b_harvest_l4.ipynb").read_text(encoding="utf-8"))
+        nb14_code = "\n".join("".join(c["source"]) for c in nb14["cells"] if c["cell_type"] == "code")
+        self.assertIn("MAX_WALL_MINUTES = 85", nb14_code)
+        self.assertIn("src.multi_teacher_harvest", nb14_code)
+
+        nb15 = json.loads((nb_dir / "15_critic_v2_diamond_and_ext250_gguf_l4.ipynb").read_text(encoding="utf-8"))
+        nb15_cell1 = "".join(nb15["cells"][2]["source"])
+        self.assertIn("find_first_existing(CRITIC_V1_0_ADAPTER_REL, is_dir=True)", nb15_cell1)
+        self.assertIn("TEACHER_HARVEST_ROLE_A_CANDIDATES", nb15_cell1)
+
 
 if __name__ == "__main__":
     unittest.main()

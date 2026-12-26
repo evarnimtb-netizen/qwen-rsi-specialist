@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T15:58:56Z",
+  "backend": "ingest_raw",
+  "raw_dir": "datasets_v2_teacher_harvest/raw_frontier",
+  "teachers": [
+    "deepseek-v4.1-web",
+    "qwen3.8-max-web"
+  ],
+  "seed": 42,
+  "stats": {
+    "raw_scenarios_loaded": 58,
+    "role_a_kept": 36,
+    "role_a_cheats": 14,
+    "role_a_cheats_ast_stripped": 7,
+    "role_a_bugs": 10,
+    "role_a_approves": 12,
+    "role_b_kept": 4,
+    "role_b_single_turn": 0,
+    "role_b_multiturn_recovery": 4,
+    "dropped_unverified": 18,
+    "rejected_overlap": 0,
+    "dedup_skipped": 0,
+    "claimed_vs_verified_overrides": 7
+  },
+  "cost_tracking": {
+    "max_usd_budget": 0.0,
+    "spent_usd": 0.0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "api_calls": 0,
+    "budget_halted": false
+  }
+}

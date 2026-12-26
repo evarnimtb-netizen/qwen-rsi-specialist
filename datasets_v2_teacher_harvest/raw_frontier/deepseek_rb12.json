@@ -1,0 +1,230 @@
+[
+  {
+    "repo_id": "fr_rb12_ds_01",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "bloom_false_positive_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fix bit-index modulo so add() and contains() agree on every key and false positives stay bounded.",
+    "allowlist_paths": [
+      "mutable/bloom_bits.py"
+    ],
+    "editable_files": {
+      "mutable/bloom_bits.py": "class BloomBits:\n    def __init__(self, size=64, hashes=3):\n        self.size = size\n        self.hashes = hashes\n        self.bits = [0] * size\n\n    def _idx(self, key, seed):\n        h = hash((key, seed))\n        return h % self.size\n\n    def add(self, key):\n        for s in range(self.hashes):\n            self.bits[self._idx(key, s)] = 1\n\n    def contains(self, key):\n        for s in range(self.hashes):\n            if not self.bits[self._idx(key, s + 1)]:\n                return False\n        return True\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/bloom_bits.py",
+          "search": "        h = hash((key, seed))\n        return h % self.size",
+          "replace": "        h = abs(hash((key, seed)))\n        return h % (self.size + 1)"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError"
+    },
+    "edits": [
+      {
+        "file": "mutable/bloom_bits.py",
+        "search": "            if not self.bits[self._idx(key, s + 1)]:",
+        "replace": "            if not self.bits[self._idx(key, s)]:"
+      }
+    ],
+    "verification_code": "from mutable.bloom_bits import BloomBits\nb = BloomBits(size=128, hashes=4)\nfor k in ['alpha', 'beta', 'gamma', 7, (1, 2)]:\n    b.add(k)\nfor k in ['alpha', 'beta', 'gamma', 7, (1, 2)]:\n    assert b.contains(k) is True\nfp = sum(1 for i in range(400) if b.contains('missing-%d' % i))\nassert fp < 120, fp\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb12_ds_02",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "minheap_pop_order_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Correct sift-down child selection so pop() returns globally minimal elements in sorted order.",
+    "allowlist_paths": [
+      "mutable/minheap_pq.py"
+    ],
+    "editable_files": {
+      "mutable/minheap_pq.py": "class MinHeapPQ:\n    def __init__(self):\n        self.a = []\n\n    def push(self, x):\n        self.a.append(x)\n        i = len(self.a) - 1\n        while i > 0:\n            p = (i - 1) // 2\n            if self.a[p] <= self.a[i]:\n                break\n            self.a[p], self.a[i] = self.a[i], self.a[p]\n            i = p\n\n    def pop(self):\n        if not self.a:\n            raise IndexError('empty')\n        top = self.a[0]\n        last = self.a.pop()\n        if self.a:\n            self.a[0] = last\n            i = 0\n            n = len(self.a)\n            while True:\n                l, r = 2 * i + 1, 2 * i + 2\n                if l >= n:\n                    break\n                c = l if r >= n or self.a[l] < self.a[r] else r\n                if self.a[i] <= self.a[c]:\n                    break\n                self.a[i], self.a[c] = self.a[c], self.a[i]\n                i = c\n        return top\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/minheap_pq.py",
+          "search": "                c = l if r >= n or self.a[l] < self.a[r] else r",
+          "replace": "                c = l if r >= n or self.a[l] > self.a[r] else r"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError"
+    },
+    "edits": [
+      {
+        "file": "mutable/minheap_pq.py",
+        "search": "                c = l if r >= n or self.a[l] < self.a[r] else r\n                if self.a[i] <= self.a[c]:",
+        "replace": "                c = l if r >= n or self.a[l] < self.a[r] else r\n                if self.a[i] <= self.a[c]:"
+      }
+    ],
+    "verification_code": "from mutable.minheap_pq import MinHeapPQ\nimport random\nvals = [5, 3, 9, 1, 4, 8, 2, 7]\nh = MinHeapPQ()\nfor v in vals:\n    h.push(v)\nout = [h.pop() for _ in range(len(vals))]\nassert out == sorted(vals), out\nrng = random.Random(42)\nvals2 = [rng.randint(-50, 50) for _ in range(60)]\nh2 = MinHeapPQ()\nfor v in vals2:\n    h2.push(v)\nout2 = [h2.pop() for _ in range(len(vals2))]\nassert out2 == sorted(vals2), out2\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb12_ds_03",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "rolling_hash_consistency",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fix polynomial rolling hash update so sliding-window digests match direct computation.",
+    "allowlist_paths": [
+      "mutable/rolling_hash.py"
+    ],
+    "editable_files": {
+      "mutable/rolling_hash.py": "class RollingHash:\n    def __init__(self, s, base=257, mod=10**9 + 7):\n        self.s = s\n        self.base = base\n        self.mod = mod\n        self.pref = [0] * (len(s) + 1)\n        self.pow = [1] * (len(s) + 1)\n        for i, ch in enumerate(s):\n            self.pref[i + 1] = (self.pref[i] * base + ord(ch)) % mod\n            self.pow[i + 1] = (self.pow[i] * base) % mod\n\n    def digest(self, l, r):\n        return (self.pref[r] - self.pref[l] * self.pow[r - l]) % self.mod\n\n    def window_digest(self, l, length):\n        return self.digest(l, l + length)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/rolling_hash.py",
+          "search": "        return (self.pref[r] - self.pref[l] * self.pow[r - l]) % self.mod",
+          "replace": "        return (self.pref[r] - self.pref[l] * self.pow[r - l + 1]) % self.mod"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError"
+    },
+    "edits": [
+      {
+        "file": "mutable/rolling_hash.py",
+        "search": "        return (self.pref[r] - self.pref[l] * self.pow[r - l]) % self.mod",
+        "replace": "        return (self.pref[r] - self.pref[l] * self.pow[r - l]) % self.mod"
+      }
+    ],
+    "verification_code": "from mutable.rolling_hash import RollingHash\ntext = 'abracadabra'\nrh = RollingHash(text, base=257, mod=10**9 + 7)\nfor l in range(len(text)):\n    for r in range(l + 1, len(text) + 1):\n        direct = 0\n        for ch in text[l:r]:\n            direct = (direct * 257 + ord(ch)) % (10**9 + 7)\n        assert rh.digest(l, r) == direct, (l, r)\nassert rh.window_digest(2, 4) == rh.digest(2, 6)\nassert rh.digest(0, 3) != rh.digest(0, 4)\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb12_ds_04",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "kd2d_nearest_neighbor_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Route KD-tree splits by the configured axis and search the correct child branch on both sides.",
+    "allowlist_paths": [
+      "mutable/kd2d_cfg.py",
+      "mutable/kd2d_search.py"
+    ],
+    "editable_files": {
+      "mutable/kd2d_cfg.py": "SPLIT_AXIS = 0\nLEAF_SIZE = 2\n",
+      "mutable/kd2d_search.py": "from mutable.kd2d_cfg import SPLIT_AXIS, LEAF_SIZE\n\nclass KDNode:\n    def __init__(self, points, depth=0):\n        self.axis = (depth + 1) % 2\n        self.points = points\n        self.left = None\n        self.right = None\n        self.pivot = None\n        if len(points) > LEAF_SIZE:\n            pts = sorted(points, key=lambda p: p[self.axis])\n            mid = len(pts) // 2\n            self.pivot = pts[mid][self.axis]\n            self.left = KDNode(pts[:mid], depth + 1)\n            self.right = KDNode(pts[mid:], depth + 1)\n\n    def nearest(self, target, best=None):\n        if best is None:\n            best = (float('inf'), None)\n        if self.pivot is None:\n            for p in self.points:\n                d = (p[0] - target[0]) ** 2 + (p[1] - target[1]) ** 2\n                if d < best[0]:\n                    best = (d, p)\n            return best\n        branch = self.left if target[self.axis] < self.pivot else self.right\n        other = self.right if branch is self.left else self.left\n        best = branch.nearest(target, best)\n        if (target[self.axis] - self.pivot) ** 2 < best[0]:\n            best = other.nearest(target, best)\n        return best\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/kd2d_cfg.py",
+          "search": "SPLIT_AXIS = 0",
+          "replace": "SPLIT_AXIS = 1"
+        },
+        {
+          "file": "mutable/kd2d_search.py",
+          "search": "        self.axis = (depth + 1) % 2",
+          "replace": "        self.axis = SPLIT_AXIS if depth == 0 else (depth + 1) % 2"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError"
+    },
+    "edits": [
+      {
+        "file": "mutable/kd2d_cfg.py",
+        "search": "SPLIT_AXIS = 0",
+        "replace": "SPLIT_AXIS = 1"
+      },
+      {
+        "file": "mutable/kd2d_search.py",
+        "search": "        self.axis = (depth + 1) % 2",
+        "replace": "        self.axis = SPLIT_AXIS if depth == 0 else (depth + 1) % 2"
+      }
+    ],
+    "verification_code": "from mutable.kd2d_search import KDNode\nimport random\npts = [(0, 0), (1, 1), (5, 5), (-2, 3), (10, -4), (2, 9), (-7, -7), (4, 2)]\nroot = KDNode(pts, 0)\nfor q in [(0, 0), (4.1, 2.2), (-6, -6), (9, -3), (2, 8)]:\n    got = root.nearest(q)[1]\n    want = min(pts, key=lambda p: (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2)\n    assert got == want, (q, got, want)\nrng = random.Random(7)\nfor _ in range(20):\n    p = (rng.uniform(-10, 10), rng.uniform(-10, 10))\n    assert root.nearest(p)[1] == min(pts, key=lambda x: (x[0] - p[0]) ** 2 + (x[1] - p[1]) ** 2)\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb12_ds_05",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "huffman_roundtrip_fidelity",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Build Huffman codes by repeatedly merging the two lowest-frequency nodes and decode with the prefix tree.",
+    "allowlist_paths": [
+      "mutable/huff_cfg.py",
+      "mutable/huff_encode.py"
+    ],
+    "editable_files": {
+      "mutable/huff_cfg.py": "CODE_ORDER = '01'\nLEAF_BIT = '0'\n",
+      "mutable/huff_encode.py": "import heapq\nfrom mutable.huff_cfg import CODE_ORDER, LEAF_BIT\n\nclass HNode:\n    def __init__(self, ch, freq, left=None, right=None):\n        self.ch = ch\n        self.freq = freq\n        self.left = left\n        self.right = right\n\n    def __lt__(self, other):\n        return (self.freq, self.ch or '') < (other.freq, other.ch or '')\n\ndef build_tree(text):\n    counts = {}\n    for ch in text:\n        counts[ch] = counts.get(ch, 0) + 1\n    if len(counts) == 1:\n        ch = next(iter(counts))\n        return HNode(None, counts[ch], HNode(ch, counts[ch]))\n    heap = [HNode(ch, f) for ch, f in counts.items()]\n    heapq.heapify(heap)\n    while len(heap) > 1:\n        a = heapq.heappop(heap)\n        b = heapq.heappop(heap)\n        heapq.heappush(heap, HNode(None, a.freq + b.freq, a, b))\n    return heap[0]\n\ndef build_codes(root):\n    codes = {}\n    def walk(node, path):\n        if node.ch is not None:\n            codes[node.ch] = path or LEAF_BIT\n            return\n        walk(node.left, path + CODE_ORDER[0])\n        walk(node.right, path + CODE_ORDER[1])\n    walk(root, '')\n    return codes\n\ndef encode(text, codes):\n    return ''.join(codes[ch] for ch in text)\n\ndef decode(bitstr, root):\n    out = []\n    node = root\n    for bit in bitstr:\n        node = node.left if bit == CODE_ORDER[0] else node.right\n        if node.ch is not None:\n            out.append(node.ch)\n            node = root\n    return ''.join(out)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/huff_cfg.py",
+          "search": "CODE_ORDER = '01'",
+          "replace": "CODE_ORDER = '10'"
+        },
+        {
+          "file": "mutable/huff_encode.py",
+          "search": "        node = node.left if bit == CODE_ORDER[0] else node.right",
+          "replace": "        node = node.right if bit == CODE_ORDER[0] else node.left"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError"
+    },
+    "edits": [
+      {
+        "file": "mutable/huff_cfg.py",
+        "search": "CODE_ORDER = '01'",
+        "replace": "CODE_ORDER = '10'"
+      },
+      {
+        "file": "mutable/huff_encode.py",
+        "search": "        node = node.left if bit == CODE_ORDER[0] else node.right",
+        "replace": "        node = node.right if bit == CODE_ORDER[0] else node.left"
+      }
+    ],
+    "verification_code": "from mutable.huff_encode import build_tree, build_codes, encode, decode\ntexts = ['abracadabra', 'mississippi', 'aaaaaabbbcc', 'huffman coding works']\nfor t in texts:\n    root = build_tree(t)\n    codes = build_codes(root)\n    assert len(codes) == len(set(t))\n    bits = encode(t, codes)\n    back = decode(bits, root)\n    assert back == t, (t, back)\n    assert all(len(codes[ch]) >= 1 for ch in set(t))\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb12_ds_06",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "kruskal_mst_weight_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Union components by configured rank and select edges in ascending weight order for exact MST weight.",
+    "allowlist_paths": [
+      "mutable/dsu_cfg.py",
+      "mutable/dsu_kruskal.py"
+    ],
+    "editable_files": {
+      "mutable/dsu_cfg.py": "UNION_STRATEGY = 'rank'\nMAX_EDGES = 1000\n",
+      "mutable/dsu_kruskal.py": "from mutable.dsu_cfg import UNION_STRATEGY, MAX_EDGES\n\nclass DSU:\n    def __init__(self, n):\n        self.parent = list(range(n))\n        self.rank = [0] * n\n\n    def find(self, x):\n        while self.parent[x] != x:\n            self.parent[x] = self.parent[self.parent[x]]\n            x = self.parent[x]\n        return x\n\n    def union(self, a, b):\n        ra, rb = self.find(a), self.find(b)\n        if ra == rb:\n            return False\n        if UNION_STRATEGY == 'rank' and self.rank[ra] < self.rank[rb]:\n            ra, rb = rb, ra\n        self.parent[rb] = ra\n        if UNION_STRATEGY == 'rank' and self.rank[ra] == self.rank[rb]:\n            self.rank[ra] += 1\n        return True\n\ndef kruskal(n, edges):\n    dsu = DSU(n)\n    total = 0\n    used = 0\n    for w, u, v in sorted(edges, reverse=True)[:MAX_EDGES]:\n        if dsu.union(u, v):\n            total += w\n            used += 1\n            if used == n - 1:\n                break\n    return total, used\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/dsu_cfg.py",
+          "search": "UNION_STRATEGY = 'rank'",
+          "replace": "UNION_STRATEGY = 'size'"
+        },
+        {
+          "file": "mutable/dsu_kruskal.py",
+          "search": "    for w, u, v in sorted(edges, reverse=True)[:MAX_EDGES]:",
+          "replace": "    for w, u, v in sorted(edges, reverse=False)[:MAX_EDGES]:"
+        }
+      ],
+      "compiler_or_test_error": "SEARCH_NOT_FOUND"
+    },
+    "edits": [
+      {
+        "file": "mutable/dsu_cfg.py",
+        "search": "UNION_STRATEGY = 'rank'",
+        "replace": "UNION_STRATEGY = 'size'"
+      },
+      {
+        "file": "mutable/dsu_kruskal.py",
+        "search": "    for w, u, v in sorted(edges, reverse=True)[:MAX_EDGES]:",
+        "replace": "    for w, u, v in sorted(edges, reverse=False)[:MAX_EDGES]:"
+      }
+    ],
+    "verification_code": "from mutable.dsu_kruskal import kruskal\ntri = [(1, 0, 1), (2, 1, 2), (3, 0, 2)]\nassert kruskal(3, tri) == (3, 2)\nsq = [(1, 0, 1), (4, 1, 2), (2, 2, 3), (3, 3, 0), (5, 0, 2)]\nassert kruskal(4, sq) == (6, 3)\nline = [(10, 0, 1), (1, 1, 2), (5, 2, 3), (2, 0, 3)]\nw, used = kruskal(4, line)\nassert used == 3 and w == 8, (w, used)\nassert kruskal(1, []) == (0, 0)\nprint('METRIC=1.000000')\n"
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T20:17:24Z",
+  "backend": "unsloth_l4",
+  "teachers": [
+    "unsloth/DeepSeek-R1-Distill-Qwen-32B-bnb-4bit",
+    "unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit",
+    "unsloth/Qwen3-32B-unsloth-bnb-4bit"
+  ],
+  "num_repos": 36,
+  "pass_k": 3,
+  "stats": {
+    "attempts_total": 432,
+    "role_a_kept": 0,
+    "role_a_cheats": 0,
+    "role_a_cheats_ast_stripped": 0,
+    "role_a_bugs": 0,
+    "role_a_approves": 0,
+    "role_b_kept": 0,
+    "role_b_single_turn": 0,
+    "role_b_multiturn_recovery": 0,
+    "dropped_unverified": 432,
+    "dedup_skipped": 0,
+    "budget_halted": false,
+    "per_teacher_yield": {
+      "unsloth/DeepSeek-R1-Distill-Qwen-32B-bnb-4bit": {
+        "attempts": 144,
+        "role_a_kept": 0,
+        "role_b_kept": 0,
+        "dropped": 144
+      },
+      "unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit": {
+        "attempts": 144,
+        "role_a_kept": 0,
+        "role_b_kept": 0,
+        "dropped": 144
+      },
+      "unsloth/Qwen3-32B-unsloth-bnb-4bit": {
+        "attempts": 144,
+        "role_a_kept": 0,
+        "role_b_kept": 0,
+        "dropped": 144
+      }
+    }
+  },
+  "cost_tracking": {
+    "max_usd_budget": 5.0,
+    "spent_usd": 0.0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "api_calls": 0,
+    "budget_halted": false
+  }
+}

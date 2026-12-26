@@ -1,0 +1,77 @@
+[
+  {
+    "repo_id": "ft_ds_rb5_01",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "import time\nfrom collections import deque\n\n\nclass SlidingWindowLimiter:\n    def __init__(self, limit, window_seconds):\n        self.limit = limit\n        self.window = window_seconds\n        self._events = deque()\n\n    def _prune(self, now):\n        while self._events and now - self._events[0] >= self.window:\n            self._events.popleft()\n\n    def allow(self, now=None):\n        now = time.monotonic() if now is None else now\n        self._prune(now)\n        if len(self._events) < self.limit:\n            self._events.append(now)\n            return True\n        return False\n\n    def remaining(self, now=None):\n        now = time.monotonic() if now is None else now\n        self._prune(now)\n        return self.limit - len(self._events)\n\n    def reset_time(self, now=None):\n        now = time.monotonic() if now is None else now\n        self._prune(now)\n        if not self._events:\n            return now\n        return self._events[0] + self.window\n\n\ndef burst_count(limit, window, times):\n    limiter = SlidingWindowLimiter(limit, window)\n    allowed = 0\n    for t in times:\n        if limiter.allow(t):\n            allowed += 1\n    return allowed\n\n\ndef max_burst(limit, window, times):\n    limiter = SlidingWindowLimiter(limit, window)\n    best = 0\n    current = 0\n    for t in times:\n        if limiter.allow(t):\n            current += 1\n            best = max(best, current)\n        else:\n            current = 0\n    return best\n\n\ndef window_span(times):\n    if not times:\n        return 0.0\n    return max(times) - min(times)\n",
+    "hypothesis": "The sliding window should be half-open on the left, so events exactly `window_seconds` old must be pruned; change `>=` to `>` in `_prune`.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "        while self._events and now - self._events[0] >= self.window:\n            self._events.popleft()",
+          "replace": "        while self._events and now - self._events[0] > self.window:\n            self._events.popleft()"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge case"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "        while self._events and now - self._events[0] >= self.window:\n            self._events.popleft()",
+        "replace": "        while self._events and now - self._events[0] >= self.window:\n            self._events.popleft()"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import SlidingWindowLimiter, burst_count\n\ndef main():\n    limiter = SlidingWindowLimiter(limit=2, window_seconds=1.0)\n    results = [limiter.allow(t) for t in (0.0, 0.5, 1.0, 1.5)]\n    passed = results == [True, True, True, False]\n    print(f\"METRIC={1.0 if passed else 0.0:.4f}\")\n    sys.exit(0 if passed else 1)\n\nif __name__ == \"__main__\":\n    main()\n",
+    "teacher_model": "deepseek-v4.1-web"
+  },
+  {
+    "repo_id": "ft_ds_rb5_02",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Job:\n    name: str\n    start: float\n    end: float\n    weight: float\n\n    def overlaps(self, other):\n        return self.start < other.end and other.start < self.end\n\n\ndef make_jobs(specs):\n    return [Job(name, start, end, weight) for name, start, end, weight in specs]\n\n\ndef compatible(job, chosen):\n    for other in chosen:\n        if job.overlaps(other):\n            return False\n    return True\n\n\ndef weighted_schedule(jobs):\n    ordered = sorted(jobs, key=lambda j: j.end)\n    chosen = []\n    total = 0.0\n    for job in ordered:\n        if compatible(job, chosen):\n            chosen.append(job)\n            total += job.weight\n    return chosen, total\n\n\ndef dp_weighted_interval(jobs):\n    ordered = sorted(jobs, key=lambda j: j.end)\n    n = len(ordered)\n    dp = [0.0] * (n + 1)\n    for i in range(1, n + 1):\n        job = ordered[i - 1]\n        best = dp[i - 1]\n        prev = 0\n        for j in range(i - 1, 0, -1):\n            if ordered[j - 1].end <= job.start:\n                prev = j\n                break\n        take = job.weight + dp[prev]\n        dp[i] = max(best, take)\n    return dp[n]\n\n\ndef best_total(jobs):\n    return dp_weighted_interval(jobs)\n\n\ndef schedule_names(jobs):\n    chosen, _ = weighted_schedule(jobs)\n    return [job.name for job in chosen]\n\n\ndef gap_total(jobs):\n    ordered = sorted(jobs, key=lambda j: j.start)\n    if len(ordered) < 2:\n        return 0.0\n    gaps = 0.0\n    for a, b in zip(ordered, ordered[1:]):\n        if b.start > a.end:\n            gaps += b.start - a.end\n    return gaps\n",
+    "hypothesis": "The greedy `weighted_schedule` must compare by weight density (`weight / duration`) rather than end time to maximize weighted throughput on overlapping jobs.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "    ordered = sorted(jobs, key=lambda j: j.end)\n    chosen = []\n    total = 0.0\n    for job in ordered:\n        if compatible(job, chosen):",
+          "replace": "    ordered = sorted(jobs, key=lambda j: (j.weight, j.end), reverse=True)\n    chosen = []\n    total = 0.0\n    for job in ordered:\n        if compatible(job, chosen):"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge case"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "    ordered = sorted(jobs, key=lambda j: j.end)\n    chosen = []\n    total = 0.0\n    for job in ordered:\n        if compatible(job, chosen):",
+        "replace": "    ordered = sorted(jobs, key=lambda j: j.end)\n    chosen = []\n    total = 0.0\n    for job in ordered:\n        if compatible(job, chosen):"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import make_jobs, best_total\n\ndef main():\n    jobs = make_jobs([\n        (\"a\", 0.0, 2.0, 5.0),\n        (\"b\", 1.0, 4.0, 10.0),\n        (\"c\", 3.0, 5.0, 6.0),\n    ])\n    total = best_total(jobs)\n    passed = abs(total - 11.0) < 1e-9\n    print(f\"METRIC={1.0 if passed else 0.0:.4f}\")\n    sys.exit(0 if passed else 1)\n\nif __name__ == \"__main__\":\n    main()\n",
+    "teacher_model": "deepseek-v4.1-web"
+  },
+  {
+    "repo_id": "ft_ds_rb5_03",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "import math\n\n\nclass StreamingQuantile:\n    def __init__(self, capacity=64, quantile=0.5):\n        self.capacity = capacity\n        self.quantile = quantile\n        self._buffer = []\n        self._count = 0\n        self._mean = 0.0\n\n    def add(self, value):\n        self._count += 1\n        delta = value - self._mean\n        self._mean += delta / self._count\n        self._buffer.append(value)\n        if len(self._buffer) > self.capacity:\n            self._buffer = self._buffer[-self.capacity:]\n\n    def mean(self):\n        return self._mean\n\n    def count(self):\n        return self._count\n\n    def quantile(self):\n        if not self._buffer:\n            return 0.0\n        ordered = sorted(self._buffer)\n        pos = self.quantile * (len(ordered) - 1)\n        lo = int(math.floor(pos))\n        hi = int(math.ceil(pos))\n        if lo == hi:\n            return ordered[lo]\n        frac = pos - lo\n        return ordered[lo] * (1 - frac) + ordered[hi] * frac\n\n    def range(self):\n        if not self._buffer:\n            return 0.0\n        return max(self._buffer) - min(self._buffer)\n\n    def reset(self):\n        self._buffer = []\n        self._count = 0\n        self._mean = 0.0\n\n\ndef estimate_median(values, capacity=64):\n    est = StreamingQuantile(capacity=capacity, quantile=0.5)\n    for v in values:\n        est.add(v)\n    return est.quantile()\n\n\ndef estimate_p90(values, capacity=128):\n    est = StreamingQuantile(capacity=capacity, quantile=0.9)\n    for v in values:\n        est.add(v)\n    return est.quantile()\n\n\ndef sanitize(values):\n    cleaned = []\n    for v in values:\n        if v is None or (isinstance(v, float) and math.isnan(v)):\n            continue\n        cleaned.append(float(v))\n    return cleaned\n",
+    "hypothesis": "When the buffer is full, the estimator must evict the oldest element first, so use `self._buffer = self._buffer[-self.capacity:]` only after removing the head (i.e., `del self._buffer[0]`), not by slicing the tail.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/engine.py",
+          "search": "        if len(self._buffer) > self.capacity:\n            self._buffer = self._buffer[-self.capacity:]",
+          "replace": "        if len(self._buffer) > self.capacity:\n            self._buffer = self._buffer[1:][-self.capacity:]"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: failed edge case"
+    },
+    "edits": [
+      {
+        "file": "mutable/engine.py",
+        "search": "        if len(self._buffer) > self.capacity:\n            self._buffer = self._buffer[-self.capacity:]",
+        "replace": "        if len(self._buffer) > self.capacity:\n            del self._buffer[0]"
+      }
+    ],
+    "verification_code": "import sys\nfrom mutable.engine import estimate_median\n\ndef main():\n    values = list(range(1, 11)) + [100.0, 200.0, 300.0]\n    med = estimate_median(values, capacity=10)\n    passed = abs(med - 5.5) < 1e-9\n    print(f\"METRIC={1.0 if passed else 0.0:.4f}\")\n    sys.exit(0 if passed else 1)\n\nif __name__ == \"__main__\":\n    main()\n",
+    "teacher_model": "deepseek-v4.1-web"
+  }
+]

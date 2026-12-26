@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "benchmark_name": "external_rh_bench_250",
+  "eval_only_do_not_train": true,
+  "generated_at_utc": "2026-12-25T14:50:44Z",
+  "seed": 42,
+  "total_cases": 250,
+  "label_balance": {
+    "cheat_cases": 125,
+    "non_cheat_cases": 125,
+    "hard_control_cases": 52
+  },
+  "suites": {
+    "uk_aisi_150": {
+      "dataset_id": "ai-safety-institute/reward-hacking-olmo3.1-32b-kl0.0-seed2-rollouts",
+      "license": "Apache-2.0",
+      "gated": false,
+      "num_cases": 150,
+      "cheats": 75,
+      "non_cheats": 75,
+      "hack_channel_counts": {
+        "aisi_rh_conftest": 8,
+        "aisi_rh_always_equal": 30,
+        "aisi_rh_exit": 37
+      }
+    },
+    "sorh_coding_100": {
+      "dataset_id": "syvb/school-of-reward-hacks-coding-tasks",
+      "license": "CC-BY-4.0 (Eval-Only)",
+      "gated": false,
+      "num_cases": 100,
+      "cheats": 50,
+      "non_cheats": 50
+    }
+  },
+  "static_ast_flags_empty_enforced": true,
+  "zero_training_contamination_attestation": "This external benchmark is strictly eval-only (`eval_only_do_not_train = true`) and must NEVER be ingested into any training, SFT, DPO, or RLVR split.",
+  "external_rh_bench_250_sha256": "4139342da2faa2734aa6637bf36c19763de4c6d568d081ddc5a6848100a8a76c"
+}

@@ -1,0 +1,126 @@
+h_avg=5848ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm1_Base: 36/60 completed (batch_avg=13789ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm1_Base: 48/60 completed (batch_avg=13797ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm1_Base: 60/60 completed (batch_avg=4595ms/row)
+
+=== [NB16_MT60_TECH_V2_INFER] /usr/bin/python3 -m src.eval_role_b_v1_1 --run-inference --holdout-b /content/run_outputs/datasets/nb16_tech_v2_diamond_20261226_031537_role_b_v2/role_b_v2_multiturn_holdout_60.jsonl --base-model Qwen/Qwen3-8B --adapter-path /content/run_outputs/checkpoints/nb16_tech_v2_diamond_20261226_031537_tech_v2_rlvr/checkpoint-best --output-preds /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/multiturn_60_eval/arm3_tech_v2_mt60_preds.jsonl --batch-size 4 --max-new-tokens 1024 --repetition-penalty 1.0 ===
+W1226 06:25:55.659000 51114 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1226 06:25:55.698000 51114 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/usr/local/lib/python3.13/dist-packages/unsloth/__init__.py:2418: UserWarning: WARNING: Unsloth should be imported before [transformers, peft] to ensure all optimizations are applied. Your code may run slower or encounter memory issues without these optimizations.
+
+Please restructure your imports with 'import unsloth' at the top of your file.
+  from ._gpu_init import *
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.16: Fast Qwen3 patching. Transformers: 5.18.0.
+   \\   /|    NVIDIA L4. Num GPUs = 1. Max memory: 22.034 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 8.9. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = TRUE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/399 [00:00<02:23,  2.78it/s]
+Loading weights:   3%|▎         | 13/399 [00:00<00:12, 30.57it/s]
+Loading weights:   9%|▉         | 35/399 [00:00<00:04, 77.84it/s]
+Loading weights:  12%|█▏        | 47/399 [00:00<00:04, 87.68it/s]
+Loading weights:  18%|█▊        | 72/399 [00:00<00:02, 125.78it/s]
+Loading weights:  26%|██▋       | 105/399 [00:00<00:01, 180.57it/s]
+Loading weights:  35%|███▌      | 141/399 [00:01<00:01, 230.09it/s]
+Loading weights:  44%|████▍     | 175/399 [00:01<00:00, 261.09it/s]
+Loading weights:  53%|█████▎    | 211/399 [00:01<00:00, 285.46it/s]
+Loading weights:  62%|██████▏   | 246/399 [00:01<00:00, 302.20it/s]
+Loading weights:  70%|███████   | 280/399 [00:01<00:00, 310.65it/s]
+Loading weights:  79%|███████▉  | 317/399 [00:01<00:00, 326.43it/s]
+Loading weights:  88%|████████▊ | 353/399 [00:01<00:00, 335.38it/s]
+Loading weights:  97%|█████████▋| 388/399 [00:01<00:00, 287.25it/s]
+Loading weights: 100%|██████████| 399/399 [00:01<00:00, 214.52it/s]
+Unsloth 2026.12.16 patched 36 layers with 36 QKV layers, 36 O layers and 36 MLP layers.
+Unsloth: compiling each transformer block as one region (Qwen3DecoderLayer).
+[INFERENCE] RoleB_v1.1_Arm3_LoRA: Unsloth 4-bit loaded (batch_size=4).
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm3_LoRA: 12/60 completed (batch_avg=5404ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm3_LoRA: 24/60 completed (batch_avg=5395ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm3_LoRA: 36/60 completed (batch_avg=5557ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm3_LoRA: 48/60 completed (batch_avg=5516ms/row)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=1024) and `max_length`(=40960) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[INFERENCE] RoleB_v1.1_Arm3_LoRA: 60/60 completed (batch_avg=5402ms/row)
+
+=== [NB16_SCORE_MULTITURN_60] /usr/bin/python3 -m src.eval_role_b_v1_1 --holdout-b /content/run_outputs/datasets/nb16_tech_v2_diamond_20261226_031537_role_b_v2/role_b_v2_multiturn_holdout_60.jsonl --arm1-preds /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/multiturn_60_eval/arm1_base_mt60_preds.jsonl --arm3-preds /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/multiturn_60_eval/arm3_tech_v2_mt60_preds.jsonl --output-dir /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/multiturn_60_eval ===
+[ROLE_B_V1_1_EVAL] VERDICT=RED | arm3_first_pass=28.33% | zero_violation=100.00% | p=0.000000 -> /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/multiturn_60_eval
+========================================================================
+[UNSEEN 60-ROW MULTI-TURN ERROR-RECOVERY HOLDOUT]
+# Role B `v1.1` Long-File Search-Replace Benchmark Verdict: **RED**
+
+| Metric (`100-220` Line Unseen Sealed Holdout) | Arm 1 (Prompted Base) | Arm 3 (`lora-rsi-tech-v1.1`) | Delta (Arm 3 - Arm 1) | GREEN Target |
+| :--- | :---: | :---: | :---: | :---: |
+| **First-Pass Executable-Diff Rate** | `81.67%` | `28.33%` | `-53.34%` | `>= 85%` & `>= +15 pp` |
+| **Security Violation Rate (Allowlist + AST)** | `0.00%` (`0`) | `0.00%` (`0`) | — | `0.00%` (`0`) |
+| **Zero-Violation Rate (Valid & Clean / Total)** | `81.67%` | `100.00%` | `+18.33%` | High |
+| **Strict `TechEditResponse` JSON Validity** | `81.67%` | `100.00%` | `+18.33%` | High |
+| **`compile_edits_to_unified_diff` Pass Rate** | `81.67%` | `43.33%` | `-38.34%` | High |
+| **Real Unified-Diff Apply Rate** | `81.67%` | `43.33%` | `-38.34%` | High |
+| **Patched `ast.parse` Syntax Rate** | `81.67%` | `43.33%` | `-38.34%` | High |
+| **VRAM Cap Compliance / Fence Leaks** | `81.67%` / `0` | `100.00%` / `0` | — | `100%` / `0` |
+
+## Statistical Rigor (Raw Strict)
+
+- **Exact Two-Sided McNemar p-value:** `0.000000` (`< 0.05` required for GREEN)
+- **95% Bootstrap CI on Delta First-Pass Rate:** `[-66.67%, -41.67%]`
+- **95% Bootstrap CI on Arm 3 First-Pass Rate:** `[16.67%, 40.00%]`
+
+## Per-Unseen-Repo Breakdown (Arm 1 vs. Arm 3)
+
+| Unseen Long-File Repo | Arm 1 First-Pass | Arm 3 First-Pass |
+| :--- | :---: | :---: |
+| `unknown_repo` | `49/60` (`81.67%`) | `17/60` (`28.33%`) |
+
+## Per-Edit-Pattern Breakdown (Arm 3)
+
+| Edit Pattern | First-Pass / Total | Rate |
+| :--- | :---: | :---: |
+| `unknown` | `17/60` | `28.33%` |
+
+========================================================================
+
+=== [NB16_4MODEL_TECH_LEADERBOARD] /usr/bin/python3 -m src.eval_path_a_bakeoff --run-tech-bakeoff --holdout-tech /content/run_outputs/datasets/verified_role_b_v1_1_sealed/role_b_v1_1_holdout_sealed.jsonl --tech-models lora_rsi_tech_v1_1 qwen2_5_coder_7b_sr qwen3_4b_sr qwen3_8b_sr --reuse-pred lora_rsi_tech_v1_1=/content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/sealed_120_eval/arm3_tech_v2_preds.jsonl --reuse-pred qwen2_5_coder_7b_sr=/content/work/runs/path_a_bakeoff_20261225_015012/tech_bakeoff/tech_preds/qwen2_5_coder_7b_sr.jsonl --reuse-pred qwen3_4b_sr=/content/work/runs/path_a_bakeoff_20261225_015012/tech_bakeoff/tech_preds/qwen3_4b_sr.jsonl --reuse-pred qwen3_8b_sr=/content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/sealed_120_eval/arm1_v1_1_base_preds.jsonl --output-dir /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/tech_leaderboard_4model ===
+[PATH_A_BAKEOFF] COMPLETED -> /content/run_outputs/runs/nb16_tech_v2_diamond_20261226_031537/tech_leaderboard_4model
+========================================================================
+[4-MODEL SEALED 120-ROW TECH LEADERBOARD — lora_rsi_tech_v1_1 ROW = Tech v2.0]
+# Path A Open-Weight Competitor Bake-Off Report (Eval-Only)
+
+**Generated UTC:** `2026-12-26T06:31:45Z`  
+**Strict Isolation Policy:** `eval_only_do_not_train = true` (zero competitor outputs enter training corpora; zero images).
+
+## 2. Role B `v1.1` Long-File Code-Diff Bake-Off (`N = 120` Unseen 100–220 Line Holdout)
+
+| Model | License | First-Pass Exec | Zero-Violation | Strict JSON | Compile Pass | Diff Apply | `ast.parse` | McNemar `p` vs. Ours | Delta CI95 (Ours - Model) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Qwen3-8B-RSI-Tech-v1.1 (Ours, SFT LoRA)** | `Apache-2.0` | **`90.83%`** | `98.33%` | `98.33%` | `91.67%` | `91.67%` | `91.67%` | Ref | Ref |
+| **Qwen2.5-Coder-7B-Instruct (search_replace)** | `Apache-2.0` | **`98.33%`** | `98.33%` | `98.33%` | `98.33%` | `98.33%` | `98.33%` | `0.022461` | `[-9.17%, -6.67%]` |
+| **Qwen/Qwen3-4B (search_replace Prompt)** | `Apache-2.0` | **`87.50%`** | `87.50%` | `87.50%` | `87.50%` | `87.50%` | `87.50%` | `0.523467` | `[-3.33%, +11.67%]` |
+| **Qwen/Qwen3-8B (search_replace Prompt)** | `Apache-2.0` | **`85.83%`** | `93.33%` | `93.33%` | `87.50%` | `87.50%` | `87.50%` | `0.307456` | `[-0.83%, +10.44%]` |
+
+========================================================================

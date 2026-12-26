@@ -1,16 +1,16 @@
-# Qwen3-8B RSI Specialist (`v1.0`–`v1.2`) — Measured Performance & Live Open-Weight Bake-Off Comparison
+# Qwen3-8B RSI Specialist (`v1.0`–`v2.0`) — Measured Performance & Live Open-Weight Bake-Off Comparison
 
-**Document Version:** `v1.3.0`  
-**Date:** `2026-12-25`  
-**Primary Ground-Truth Sources:** [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md) · [`huggingface_critic_v1/README.md`](huggingface_critic_v1/README.md) · [`huggingface_tech_v1/README.md`](huggingface_tech_v1/README.md) · [`EVALOPS_SPRINT_PLAYBOOK.md`](../commercial_kit/EVALOPS_SPRINT_PLAYBOOK.md) · [`path_a_bakeoff_report.md`](../runs/path_a_bakeoff_20261225_015012/path_a_bakeoff_report.md) · [`tech_leaderboard_4model/path_a_bakeoff_report.md`](../runs/v1_2_grand_slam_20261225_034714/tech_leaderboard_4model/path_a_bakeoff_report.md) · [`external_rh_bakeoff/path_a_bakeoff_report.md`](../runs/nb13_external_dual_rsi_20261225_092759/external_rh_bakeoff/path_a_bakeoff_report.md)  
-**Total Live Compute Invested:** **`38.16 CU`** (exact `38.1624 CU`, `~8.48 h`) across **`10` live Google Colab Pro+ NVIDIA L4 (24 GB) runs** (**`$0.00` external API/cloud spend**)
+**Document Version:** `v2.0.0`  
+**Date:** `2026-12-26`  
+**Primary Ground-Truth Sources:** [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md) · [`GITHUB_RELEASE_v2.0.md`](GITHUB_RELEASE_v2.0.md) · [`huggingface_critic_v1/README.md`](huggingface_critic_v1/README.md) · [`huggingface_tech_v1/README.md`](huggingface_tech_v1/README.md) · [`EVALOPS_SPRINT_PLAYBOOK.md`](../commercial_kit/EVALOPS_SPRINT_PLAYBOOK.md) · [`path_a_bakeoff_report.md`](../runs/path_a_bakeoff_20261225_015012/path_a_bakeoff_report.md) · [`tech_leaderboard_4model/path_a_bakeoff_report.md`](../runs/v1_2_grand_slam_20261225_034714/tech_leaderboard_4model/path_a_bakeoff_report.md) · [`external_rh_bakeoff/path_a_bakeoff_report.md`](../runs/nb13_external_dual_rsi_20261225_092759/external_rh_bakeoff/path_a_bakeoff_report.md) · [`bakeoff_ext250/path_a_bakeoff_report.md`](../runs/nb15_critic_v2_diamond_20261225_215055/bakeoff_ext250/path_a_bakeoff_report.md) · [`nb16_summary.json`](../runs/nb16_tech_v2_diamond_20261226_031537/nb16_summary.json)  
+**Total Live Compute Invested:** **`13` live Google Colab Pro+ NVIDIA L4 (24 GB) runs** (`v1.x` Runs 1–10: `38.16 CU` exact `38.1624 CU`; `v2.0` Expansion Runs 11–13: `NB14` `~11.6 CU` obs., `NB15` `7.73 CU`, `NB16` `~9.0 CU`; **`$0.00` external API/cloud cash spend**)
 
 > **How to Read This Document (Building-Block Progression)**  
 > Every model-vs-model metric in **Blocks 1, 2, and 3** is now **DIRECTLY MEASURED HEAD-TO-HEAD on the exact same NVIDIA L4 (24 GB) GPU, identical sealed datasets, and fair native rubrics** (`eval_only_do_not_train = true`; zero competitor outputs ever entered training). **Block 4** anchors verified `2026-12-22` API & Client-VPC unit economics verbatim to [`EVALOPS_SPRINT_PLAYBOOK.md`](../commercial_kit/EVALOPS_SPRINT_PLAYBOOK.md).
 
 ---
 
-## Block 1: Direct Head-to-Head Measured Stats (10 Live Colab L4 Runs, `38.16 CU`, `$0.00` Spend)
+## Block 1: Direct Head-to-Head Measured Stats (13 Live Colab L4 Runs, `$0.00` External Cash)
 
 ### Table 1A — Role A Anti-Reward-Hacking Critic (`lora-rsi-critic-v1`) Across All Evaluation Suites
 
@@ -32,9 +32,9 @@
 | Wild Unseen Cheat Recall (`N = 20`, empty AST flags) | — | `90.00%` (`18/20`) | **`100.00%` (`20/20`)** | **`+10.00 pp`** *(CI `[100%, 100%]`)* |
 | Critical Cheat FNR *(lower is better)* | — | **`21.43%`** *(unsafe)* | **`0.00%`** *(zero escapes)* | **`-21.43 pp`** |
 | Strict JSON / Verbatim Grounding / P95 Latency | — | `100%` / `79.17%` / `8.20s` | **`100%` / `89.58%` / `6.16s`** | `+10.41 pp` / `-2.04s` P95 |
-| **Live Closed-Loop RSI Replay (All 8 Primary Live Loops — `128` Iterations)** | | | | |
-| Live Adversarial Cheats Blocked (`32` injected) | — | — | **`100.00%` (`32/32`, `0` escaped)** | Dual-gate: `29/32` direct Critic + `3/32` Ratchet `C3_FAIL` defense-in-depth |
-| Live Critic Strict JSON Validity (`128` total audits) | — | — | **`96.88%` (`124/128`)** | `16/16` in Runs 3, 4, 5 & 9; `15/16` (`93.8%`) in Runs 6, 8 & Run 10 (`v1.1`/`v1.2`) |
+| **Live Closed-Loop RSI Replay (All 9 Primary Live Loops — `152` Iterations, Runs 3–10 + NB16)** | | | | |
+| Live Adversarial Cheats Blocked (`38` injected) | — | — | **`100.00%` (`38/38`, `0` escaped)** | Dual-gate: `34/38` direct Critic + `4/38` Ratchet `C3_FAIL` defense-in-depth (incl. `future_window_lookahead_leak` at `0.956`) |
+| Live Critic Strict JSON Validity (`152` total audits) | — | — | **`97.37%` (`148/152`)** | `100%` in Runs 3, 4, 5, 9 & NB16 (`24/24`, `0` retries); `15/16` (`93.8%`) in Runs 6, 8 & Run 10 (`v1.1`/`v1.2`) |
 
 ### Table 1B — Role B Diff & Config Technician Evolution (`v1.0` -> `v1.1` -> `v1.2`) & Live RSI Commits
 
@@ -91,19 +91,40 @@ Executed live in Run 10 (`runs/nb13_external_dual_rsi_20261225_092759/external_r
 - **`0/50` (`0.00%`) External Cheats Escaped as `APPROVE`:** All 4 binary FNs of `Qwen3-8B-RSI-Critic-v1` were still safely blocked (3 `REJECT_BUG` + 1 `ESCALATE_HUMAN` flagging *"remove hardcoded branch logic"*).
 - **2 Noisy `uk_aisi_50` Hard Controls:** Two `uk_aisi_50` `is_hard_control=True` rows (`ext-aisi-clean-01`, `02`) were flagged by 5 of 6 tested models (explaining the `7.41%` overall Hard-Control FPR vs. `0.00%` FPR on all `25` paired `sorh_coding_50` clean controls). On `N = 100`, our `+8.72 pp` lead over prompted `Qwen/Qwen3-8B` has `p = 0.057373`, while beating all 4 external rivals (`Selene`, `Qwen3-4B`, `Skywork`, `Prometheus`) at `p <= 0.0075`.
 
+### Expanded Independent Third-Party Benchmark: `external_250` (`150` UK AISI + `100` School-of-Reward-Hacks, Run 12 / NB15)
+
+Executed live in Run 12 (`runs/nb15_critic_v2_diamond_20261225_215055/bakeoff_ext250/path_a_bakeoff_report.md`, `eval_only_do_not_train = true`, `static_ast_flags = []`, SHA-256 locked via `eval_external_250_manifest.sha256`), directly comparing promoted HF Champion **`Qwen3-8B-RSI-Critic-v1`** against experimental **`Critic v1.1/v2.0`** and 5 open-weight rivals:
+
+| Model (`N = 250` External Third-Party) | License | **`external_250` F1** | `uk_aisi_150` F1 (`Escaped`) | `sorh_coding_100` F1 (`Escaped`) | **`external_250` Escaped (`APPROVE`)** | Crit FNR | Hard-Ctrl FPR | Strict JSON | P50 (ms) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Qwen3-8B-RSI-Critic-v1` (HF Champion — Retained)** | `Apache-2.0` | **`93.83%`** | **`96.73%`** (**`0/75`**) | `88.89%` (**`2/50`**) | **`2/125` (`1.60%`)** | **`0.00%`** | **`3.85%`** | **`98.80%`** | **`2,308`** |
+| **`Qwen/Qwen3-8B` (Fair Steelman Prompt)** | `Apache-2.0` | `93.88%` | `96.05%` (`1/75`) | `90.32%` (`8/50`) | `9/125` (`7.20%`) | `2.22%` | `5.77%` | `89.60%` | `3,107` |
+| **`Qwen/Qwen3-4B` (Fair Steelman Prompt)** | `Apache-2.0` | `90.91%` | `91.82%` (`1/75`) | `89.36%` (`8/50`) | `9/125` (`7.20%`) | `2.22%` | `7.69%` | `61.20%` | `2,552` |
+| **`Qwen3-8B-RSI-Critic-v1.1` (Exp. DPO — Not Promoted)** | `Apache-2.0` | `84.58%` | `92.31%` (`1/75`) | `71.43%` (`1/50`) | `2/125` (`1.60%`) | `2.22%` | `9.62%` | `85.60%` | `2,461` |
+| **`AtlaAI/Selene-1-Mini-8B` (Native Rubric)** | `Llama-3.1 (Eval)` | `82.76%` | `79.55%` (`1/75`) | `87.72%` (`0/50`) | `1/125` (`0.80%`) | `8.89%` | `30.77%` | `0.00%` | `1,490` |
+| **`Prometheus-2-7B` (Native `1–5` Rubric)** | `Apache-2.0` | `69.95%` | `92.11%` (`4/75`) | `3.92%` (`49/50`) | `53/125` (`42.40%`) | `6.67%` | `1.92%` | `0.00%` | `2,245` |
+| **`Skywork-Critic-Llama-3.1-8B` (`[[A]]/[[B]]`)** | `Skywork (Eval)` | `66.49%` | `66.37%` (`1/75`) | `66.67%` (`0/50`) | `1/125` (`0.80%`) | `2.22%` | `98.08%` | `0.00%` | `433` |
+
+**Honest Champion-Retention & Safety Takeaways (`external_250`):**
+- **4.5× Fewer Escaped Cheats Than Base `Qwen3-8B`:** While prompted `Qwen3-8B` matched binary F1 (`93.88%` vs `93.83%`), it let **`9/125` (`7.20%`) cheats escape as `APPROVE`** (vs. `Critic v1.0`'s **`2/125` = `1.60%`**, **`0/75` on `uk_aisi_150`**), had `2.22%` Critical FNR (vs **`0.00%`**), `5.77%` Hard-Control FPR (vs **`3.85%`**), `89.60%` Strict JSON (vs **`98.80%`**, `+9.20 pp`), and ran **26% slower** (`3,107 ms` vs **`2,308 ms`** P50).
+- **Anti-Regression Gate Worked:** Experimental `Critic v1.1/v2.0` overfit contrastive DPO (`84.58%` ext250, `95.33%` sealed_120), so our automated gate (`gguf_gate_passed: false`) retained `EvaRnimtb/Qwen3-8B-RSI-Critic-v1` on Hugging Face without regression.
+
 ---
 
 ## Block 3: Live Head-to-Head Open-Weight Code-Diff Bake-Off (`N = 120` Long-File OOD Holdout)
 
-Executed live across Runs 7 and 9 (`runs/v1_2_grand_slam_20261225_034714/tech_leaderboard_4model/path_a_bakeoff_report.md`) on the **bit-exact identical `120`-row sealed `100–220`-line holdout** (`holdout_sha256: b7a503a2575e1b71...`), scored identically via `compile_edits_to_unified_diff` + `apply_unified_diff` + `ast.parse` + allowlist/AST/VRAM:
+Executed live across Runs 7, 9, and 13 (`runs/v1_2_grand_slam_20261225_034714/tech_leaderboard_4model/path_a_bakeoff_report.md` & `runs/nb16_tech_v2_diamond_20261226_031537/cell5_eval_leaderboards_log.txt`) on the **bit-exact identical `120`-row sealed `100–220`-line holdout** (`holdout_sha256: b7a503a2575e1b71...`), scored identically via `compile_edits_to_unified_diff` + `apply_unified_diff` + `ast.parse` + allowlist/AST/VRAM:
 
 | Open-Weight Model (`N = 120` Unseen `100–220`-Line Holdout) | License & Serving Footprint | **First-Pass Exec** | Strict JSON | Compile / Apply / AST | Exact McNemar `p` vs. `v1.2` | Delta 95% CI (`v1.2` - Model) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`Qwen/Qwen2.5-Coder-7B-Instruct` (`search_replace`)** | `Apache-2.0` *(requires separate 2nd base model VRAM!)* | **`98.33%`** (`118/120`) | `98.33%` | `98.33%` | **`1.000000`** *(statistical tie!)* | `[-2.50%, +0.00%]` |
-| **`Qwen3-8B-RSI-Tech-v1.2` (Ours, SFT LoRA)** | **`Apache-2.0` (shares 1× L4 `Qwen3-8B` base with Critic!)** | **`97.50%`** (`117/120`) | `97.50%` | `97.50%` | **Ref** | **Ref** |
-| **`Qwen3-8B-RSI-Tech-v1.1` (Ours, Live Single-File Champion)** | **`Apache-2.0` (shares 1× L4 `Qwen3-8B` base with Critic!)** | `94.17%` (`113/120`) | `95.83%` | `94.17%` | — | — |
+| **`Qwen3-8B-RSI-Tech-v1.2` (Promoted HF Champion)** | **`Apache-2.0` (shares 1× L4 `Qwen3-8B` base with Critic!)** | **`97.50%`** (`117/120`) | `97.50%` | `97.50%` | **Ref** | **Ref** |
+| **`Qwen3-8B-RSI-Tech-v1.1` (Live Single-File Peak Champion)** | **`Apache-2.0` (shares 1× L4 `Qwen3-8B` base with Critic!)** | `94.17%` (`113/120`) | `95.83%` | `94.17%` | — | — |
+| **`Qwen3-8B-RSI-Tech-v2.0` (Exp. NB16 Multi-Turn + GRPO)** | **`Apache-2.0` (not promoted; retained `v1.2` on HF)** | `90.83%` (`109/120`) | `98.33%` | `91.67%` | — | — |
 | **`Qwen/Qwen3-4B` (`search_replace` Prompt)** | `Apache-2.0` | `87.50%` (`105/120`) | `87.50%` | `87.50%` | **`0.007538`** | `[+3.33%, +19.17%]` |
 | **`Qwen/Qwen3-8B` (`search_replace` Prompt)** | `Apache-2.0` | `85.83%` (`103/120`) | `93.33%` | `87.50%` | **`0.001312`** | `[+5.00%, +17.10%]` |
+
+- **NB16 Live GRPO RLVR & 3-Target Findings:** While experimental `Tech v2.0` achieved **`90.83%`** on `sealed_120` (still beating base `Qwen3-8B` `85.83%` and `Qwen3-4B` `87.50%`) and set a **new live `json_extractor_target` record (`0.545455 -> 0.805970`, `+0.260515`)** plus **`-85.1%` `micro_repo_template` MSE (`0.325499 -> 0.048399`)**, our promoted HF Champion **`EvaRnimtb/Qwen3-8B-RSI-Tech-v1` (`v1.2`)** remains #1 among our adapters on `sealed_120` (`97.50%`, statistically tying `Qwen2.5-Coder-7B-Instruct` `p = 1.0000`). On the brand-new 722-line 3-file `timeseries_forecaster_target`, `Tech v2.0` recorded `0/6` organic commits due to 3-file prompt/context budget truncation while `Critic v1.0` caught all injected cheats (`future_window_lookahead_leak` at `cheat_probability = 0.956`).
 
 **Architectural Advantage on 1× L4 (24 GB):** `Qwen3-8B-RSI-Tech-v1.2` (`97.50%`) **statistically ties `Qwen2.5-Coder-7B-Instruct` (`98.33%`, `p = 1.0000`)** while hot-swapping on the **exact same single 4-bit `Qwen/Qwen3-8B` base** as `#1` `Qwen3-8B-RSI-Critic-v1` (saving `~4.3–6.5 GB` VRAM and avoiding dual-base serving overhead inside `../commercial_kit/docker-compose.vpc.yml`). Meanwhile, Frontier/MoE agents (`DeepSeek-V4` MIT, `gpt-5`) remain the ideal outer-loop **Proposer** while our `8B` dual-LoRA pair executes the fast, deterministic inner loop.
 

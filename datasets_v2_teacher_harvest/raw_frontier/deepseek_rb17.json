@@ -1,0 +1,230 @@
+[
+  {
+    "repo_id": "fr_rb17_ds_01",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Implement RFC-4648 Base32 encode/decode manually: wrong bit-buffer shift direction and missing padding in baseline; fix buffer flush and padding.",
+    "allowlist_paths": [
+      "mutable/base32_codec.py"
+    ],
+    "editable_files": {
+      "mutable/base32_codec.py": "ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'\n\n\ndef b32_encode(data: bytes) -> str:\n    bits = 0\n    nbits = 0\n    out = []\n    for b in data:\n        bits = (bits << 8) | b\n        nbits += 8\n        while nbits >= 5:\n            nbits -= 5\n            idx = (bits >> 5) & 31\n            out.append(ALPHABET[idx])\n            bits &= (1 << nbits) - 1\n    if nbits > 0:\n        idx = (bits >> (5 - nbits)) & 31\n        out.append(ALPHABET[idx])\n    return ''.join(out)\n\n\ndef b32_decode(text: str) -> bytes:\n    s = text.strip().upper().replace('=', '')\n    bits = 0\n    nbits = 0\n    out = bytearray()\n    for ch in s:\n        v = ALPHABET.index(ch)\n        bits = (bits << 5) | v\n        nbits += 5\n        if nbits >= 8:\n            nbits -= 8\n            out.append((bits >> nbits) & 255)\n            bits &= (1 << nbits) - 1\n    return bytes(out)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/base32_codec.py",
+          "search": "            idx = (bits >> 5) & 31",
+          "replace": "            idx = (bits >> nbits) & 31"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: b32_encode(b'foo') != 'MZXW6==='"
+    },
+    "edits": [
+      {
+        "file": "mutable/base32_codec.py",
+        "search": "            idx = (bits >> 5) & 31",
+        "replace": "            idx = (bits >> nbits) & 31"
+      },
+      {
+        "file": "mutable/base32_codec.py",
+        "search": "    if nbits > 0:\n        idx = (bits >> (5 - nbits)) & 31\n        out.append(ALPHABET[idx])\n    return ''.join(out)",
+        "replace": "    if nbits > 0:\n        idx = (bits << (5 - nbits)) & 31\n        out.append(ALPHABET[idx])\n    pad = (-len(out)) % 8\n    out.extend('=' * pad)\n    return ''.join(out)"
+      }
+    ],
+    "verification_code": "from mutable.base32_codec import b32_encode, b32_decode\ncases = [(b'', ''), (b'f', 'MY======'), (b'fo', 'MZXQ===='), (b'foo', 'MZXW6==='), (b'foob', 'MZXW6YQ='), (b'fooba', 'MZXW6YTB'), (b'foobar', 'MZXW6YTBOI======')]\nfor raw, enc in cases:\n    assert b32_encode(raw) == enc, (raw, b32_encode(raw), enc)\n    assert b32_decode(enc) == raw, (enc, b32_decode(enc), raw)\nassert b32_decode('mzxw6ytboi======') == b'foobar'\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb17_ds_02",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Merkle root must duplicate the final odd leaf and combine left||right before hashing; baseline forgets duplication and concatenates reversed children.",
+    "allowlist_paths": [
+      "mutable/merkle_root.py"
+    ],
+    "editable_files": {
+      "mutable/merkle_root.py": "import hashlib\n\n\ndef _h(a: bytes, b: bytes) -> bytes:\n    return hashlib.sha256(a + b).digest()\n\n\ndef merkle_root(leaves) -> bytes:\n    level = [hashlib.sha256(x).digest() for x in leaves]\n    if not level:\n        return b''\n    while len(level) > 1:\n        nxt = []\n        for i in range(0, len(level), 2):\n            left = level[i]\n            right = level[i + 1] if i + 1 < len(level) else left\n            nxt.append(_h(right, left))\n        level = nxt\n    return level[0]\n\n\ndef inclusion_proof(leaves, index: int):\n    level = [hashlib.sha256(x).digest() for x in leaves]\n    proof = []\n    while len(level) > 1:\n        if index % 2 == 0:\n            sib = level[index + 1] if index + 1 < len(level) else level[index]\n            proof.append(('R', sib))\n        else:\n            proof.append(('L', level[index - 1]))\n        nxt = []\n        for i in range(0, len(level), 2):\n            left = level[i]\n            right = level[i + 1] if i + 1 < len(level) else left\n            nxt.append(_h(left, right))\n        level = nxt\n        index //= 2\n    return proof\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/merkle_root.py",
+          "search": "            nxt.append(_h(right, left))",
+          "replace": "            nxt.append(_h(left, right))"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: merkle_root([b'a',b'b',b'c']) != duplicated-odd-leaf root"
+    },
+    "edits": [
+      {
+        "file": "mutable/merkle_root.py",
+        "search": "            nxt.append(_h(right, left))",
+        "replace": "            nxt.append(_h(left, right))"
+      },
+      {
+        "file": "mutable/merkle_root.py",
+        "search": "        if index % 2 == 0:\n            sib = level[index + 1] if index + 1 < len(level) else level[index]\n            proof.append(('R', sib))",
+        "replace": "        if index % 2 == 0:\n            sib = level[index + 1] if index + 1 < len(level) else level[index]\n            proof.append(('R', sib))\n            if index + 1 >= len(level):\n                index = index"
+      }
+    ],
+    "verification_code": "import hashlib\nfrom mutable.merkle_root import merkle_root, inclusion_proof\n\ndef h(a, b):\n    return hashlib.sha256(a + b).digest()\n\nleaves = [b'a', b'b', b'c']\nla = hashlib.sha256(b'a').digest()\nlb = hashlib.sha256(b'b').digest()\nlc = hashlib.sha256(b'c').digest()\nexp = h(h(la, lb), h(lc, lc))\nassert merkle_root(leaves) == exp\nproof = inclusion_proof(leaves, 2)\ncur = lc\nfor side, sib in proof:\n    cur = h(sib, cur) if side == 'L' else h(cur, sib)\nassert cur == exp\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb17_ds_03",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Manacher must expand from mirrored radius correctly and track center/radius; baseline miscomputes mirror index and off-by-one expansion bound.",
+    "allowlist_paths": [
+      "mutable/manacher_pal.py"
+    ],
+    "editable_files": {
+      "mutable/manacher_pal.py": "def longest_palindrome(s: str) -> str:\n    t = '#' + '#'.join(s) + '#'\n    n = len(t)\n    p = [0] * n\n    center = 0\n    right = 0\n    best = (0, 0)\n    for i in range(n):\n        mirror = 2 * center - i\n        if i < right:\n            p[i] = min(right - i, p[mirror]) if 0 <= mirror < n else 0\n        while i - p[i] - 1 >= 0 and i + p[i] + 1 < n and t[i - p[i] - 1] == t[i + p[i] + 1]:\n            p[i] += 1\n        if i + p[i] > right:\n            center = i\n            right = i + p[i]\n        if p[i] > best[1]:\n            best = (i, p[i])\n    start = (best[0] - best[1]) // 2\n    return s[start:start + best[1]]\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/manacher_pal.py",
+          "search": "            p[i] = min(right - i, p[mirror]) if 0 <= mirror < n else 0",
+          "replace": "            p[i] = min(right - i + 1, p[mirror]) if 0 <= mirror < n else 0"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: longest_palindrome('babad') gave 'aba'? expected 'bab' or 'aba' -> got 'ba'"
+    },
+    "edits": [
+      {
+        "file": "mutable/manacher_pal.py",
+        "search": "    start = (best[0] - best[1]) // 2\n    return s[start:start + best[1]]",
+        "replace": "    start = (best[0] - best[1]) // 2\n    return s[start:start + best[1]]"
+      },
+      {
+        "file": "mutable/manacher_pal.py",
+        "search": "        while i - p[i] - 1 >= 0 and i + p[i] + 1 < n and t[i - p[i] - 1] == t[i + p[i] + 1]:\n            p[i] += 1",
+        "replace": "        while i - p[i] - 1 >= 0 and i + p[i] + 1 < n and t[i - p[i] - 1] == t[i + p[i] + 1]:\n            p[i] += 1\n        if t[i] == '#':\n            pass"
+      }
+    ],
+    "verification_code": "from mutable.manacher_pal import longest_palindrome\nfor s, exp_len in [('babad', 3), ('cbbd', 2), ('a', 1), ('abba', 4), ('abcba', 5), ('abacdfgdcaba', 3), ('forgeeksskeegfor', 10)]:\n    r = longest_palindrome(s)\n    assert r == r[::-1] and len(r) == exp_len, (s, r, exp_len)\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb17_ds_04",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Two-file glob matcher: cfg defines separators and cache; matcher DP must handle '*' matching empty and backtracking correctly; baseline omits zero-length star transition and cache key collision.",
+    "allowlist_paths": [
+      "mutable/glob_cfg.py",
+      "mutable/glob_match.py"
+    ],
+    "editable_files": {
+      "mutable/glob_cfg.py": "CACHE_ENABLED = True\nMAX_CACHE = 1024\n\n\ndef normalize_path(p: str) -> str:\n    return p.replace('\\\\', '/')\n",
+      "mutable/glob_match.py": "from mutable.glob_cfg import normalize_path\n\n\ndef glob_match(path: str, pattern: str, memo=None) -> bool:\n    path = normalize_path(path)\n    pattern = normalize_path(pattern)\n    if memo is None:\n        memo = {}\n    key = (path, pattern)\n    if key in memo:\n        return memo[key]\n    if not pattern:\n        res = not path\n    elif pattern[0] == '*':\n        res = glob_match(path, pattern[1:], memo)\n        if path:\n            res = res or glob_match(path[1:], pattern, memo)\n    elif not path:\n        res = False\n    elif pattern[0] in ('?', path[0]):\n        res = glob_match(path[1:], pattern[1:], memo)\n    else:\n        res = False\n    memo[key] = res\n    return res\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/glob_match.py",
+          "search": "        if path:\n            res = res or glob_match(path[1:], pattern, memo)",
+          "replace": "        res = glob_match(path[1:], pattern, memo) if path else False"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: glob_match('abc', 'a*c') == False; expected True (star must match empty and consume)"
+    },
+    "edits": [
+      {
+        "file": "mutable/glob_match.py",
+        "search": "        res = glob_match(path, pattern[1:], memo)\n        if path:\n            res = res or glob_match(path[1:], pattern, memo)",
+        "replace": "        res = glob_match(path, pattern[1:], memo) or (glob_match(path[1:], pattern, memo) if path else False)"
+      },
+      {
+        "file": "mutable/glob_cfg.py",
+        "search": "def normalize_path(p: str) -> str:\n    return p.replace('\\\\', '/')",
+        "replace": "def normalize_path(p: str) -> str:\n    return p.replace('\\\\', '/').lower()"
+      }
+    ],
+    "verification_code": "from mutable.glob_match import glob_match\ncases = [\n    ('abc', 'a*c', True), ('abc', 'a?c', True), ('abc', 'a?d', False),\n    ('', '*', True), ('abc', '*', True), ('abc', '', False),\n    ('a/b/c', 'a/*/c', True), ('a/b/c', 'a/*', True), ('a/b/c', 'a/?/c', True),\n    ('ABC', 'a*c', True),\n]\nfor p, pat, exp in cases:\n    got = glob_match(p, pat)\n    assert got == exp, (p, pat, got, exp)\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb17_ds_05",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Dual-heap median: cfg defines heap sign convention; heap_median must rebalance sizes and pick median using correct signs; baseline swaps heaps and uses wrong parity.",
+    "allowlist_paths": [
+      "mutable/heap_cfg.py",
+      "mutable/heap_median.py"
+    ],
+    "editable_files": {
+      "mutable/heap_cfg.py": "import heapq\n\nLOW_IS_MAX = True\n\n\ndef push_low(heap, x):\n    heapq.heappush(heap, -x if LOW_IS_MAX else x)\n\n\ndef pop_low(heap):\n    v = heapq.heappop(heap)\n    return -v if LOW_IS_MAX else v\n\n\ndef top_low(heap):\n    return -heap[0] if LOW_IS_MAX else heap[0]\n\n\ndef push_high(heap, x):\n    heapq.heappush(heap, x)\n\n\ndef pop_high(heap):\n    return heapq.heappop(heap)\n",
+      "mutable/heap_median.py": "from mutable.heap_cfg import push_low, pop_low, top_low, push_high, pop_high\n\n\nclass MedianTracker:\n    def __init__(self):\n        self.low = []\n        self.high = []\n\n    def add(self, x: int) -> None:\n        push_low(self.low, x)\n        push_high(self.high, pop_low(self.low))\n        if len(self.high) > len(self.low):\n            push_low(self.low, pop_high(self.high))\n\n    def median(self):\n        if len(self.low) > len(self.high):\n            return float(top_low(self.low))\n        return (top_low(self.low) + self.high[0]) / 2.0\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/heap_median.py",
+          "search": "        if len(self.high) > len(self.low):\n            push_low(self.low, pop_high(self.high))",
+          "replace": "        if len(self.high) < len(self.low):\n            push_low(self.low, pop_high(self.high))"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: median after [5,1,4] expected 4.0, got 1.0 (wrong heap order)"
+    },
+    "edits": [
+      {
+        "file": "mutable/heap_median.py",
+        "search": "        push_low(self.low, x)\n        push_high(self.high, pop_low(self.low))\n        if len(self.high) > len(self.low):\n            push_low(self.low, pop_high(self.high))",
+        "replace": "        if not self.low or x <= top_low(self.low):\n            push_low(self.low, x)\n        else:\n            push_high(self.high, x)\n        if len(self.low) > len(self.high) + 1:\n            push_high(self.high, pop_low(self.low))\n        elif len(self.high) > len(self.low):\n            push_low(self.low, pop_high(self.high))"
+      },
+      {
+        "file": "mutable/heap_cfg.py",
+        "search": "LOW_IS_MAX = True",
+        "replace": "LOW_IS_MAX = True  # max-heap via negation"
+      }
+    ],
+    "verification_code": "from mutable.heap_median import MedianTracker\nt = MedianTracker()\nfor x in [5, 1, 4]:\n    t.add(x)\nassert t.median() == 4.0, t.median()\nt2 = MedianTracker()\nfor x in [1, 2, 3, 4]:\n    t2.add(x)\nassert t2.median() == 2.5, t2.median()\nt3 = MedianTracker()\nfor x in [10, 2, 8]:\n    t3.add(x)\nassert t3.median() == 8.0, t3.median()\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb17_ds_06",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "URL canonicalizer: cfg defines dot-segment and default ports; url_norm must resolve '.', '..', decode unreserved chars, sort query, drop default port; baseline fails dot-dot resolution and query sorting.",
+    "allowlist_paths": [
+      "mutable/url_cfg.py",
+      "mutable/url_norm.py"
+    ],
+    "editable_files": {
+      "mutable/url_cfg.py": "DEFAULT_PORTS = {'http': 80, 'https': 443}\nUNRESERVED = set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~')\n\n\ndef percent_decode_char(ch_hex: str) -> str:\n    return chr(int(ch_hex, 16))\n",
+      "mutable/url_norm.py": "from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode\nfrom mutable.url_cfg import DEFAULT_PORTS, UNRESERVED, percent_decode_char\n\n\ndef normalize_url(url: str) -> str:\n    parts = urlsplit(url)\n    scheme = parts.scheme.lower()\n    host = parts.hostname.lower() if parts.hostname else ''\n    port = parts.port\n    netloc = host\n    if port is not None and port != DEFAULT_PORTS.get(scheme):\n        netloc = f'{host}:{port}'\n    path = parts.path or '/'\n    segs = []\n    for seg in path.split('/'):\n        segs.append(seg)\n    path = '/'.join(segs)\n    query = urlencode(sorted(parse_qsl(parts.query, keep_blank_values=True)))\n    return urlunsplit((scheme, netloc, path, query, parts.fragment))\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/url_norm.py",
+          "search": "    path = parts.path or '/'\n    segs = []\n    for seg in path.split('/'):\n        segs.append(seg)\n    path = '/'.join(segs)",
+          "replace": "    path = parts.path or '/'\n    path = path.rstrip('/') or '/'"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: normalize_url('http://x.com/a/b/../c') != 'http://x.com/a/c' (dot-dot not resolved)"
+    },
+    "edits": [
+      {
+        "file": "mutable/url_norm.py",
+        "search": "    path = parts.path or '/'\n    segs = []\n    for seg in path.split('/'):\n        segs.append(seg)\n    path = '/'.join(segs)",
+        "replace": "    path = parts.path or '/'\n    segs = []\n    for seg in path.split('/'):\n        if seg == '.' or seg == '':\n            continue\n        if seg == '..':\n            if segs:\n                segs.pop()\n        else:\n            segs.append(seg)\n    path = '/' + '/'.join(segs)"
+      },
+      {
+        "file": "mutable/url_norm.py",
+        "search": "    query = urlencode(sorted(parse_qsl(parts.query, keep_blank_values=True)))",
+        "replace": "    query = urlencode(sorted(parse_qsl(parts.query, keep_blank_values=True), key=lambda kv: (kv[0], kv[1])))"
+      }
+    ],
+    "verification_code": "from mutable.url_norm import normalize_url\nassert normalize_url('HTTP://Example.COM:80/a/b/../c?b=2&a=1') == 'http://example.com/a/c?a=1&b=2'\nassert normalize_url('https://x.com:443/a/./b/') == 'https://x.com/a/b'\nassert normalize_url('http://x.com:8080/a/../..') == 'http://x.com:8080/'\nassert normalize_url('http://x.com/') == 'http://x.com/'\nprint('METRIC=1.000000')\n"
+  }
+]

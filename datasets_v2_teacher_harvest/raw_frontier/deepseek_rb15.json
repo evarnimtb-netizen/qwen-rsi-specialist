@@ -1,0 +1,215 @@
+[
+  {
+    "repo_id": "fr_rb15_ds_01",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "z_algo_match_pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fixing the Z-box lower bound and copy range in the Z-algorithm yields correct pattern occurrence detection, raising the pass rate from 0.25 to 1.0.",
+    "allowlist_paths": [
+      "mutable/z_algo_match.py"
+    ],
+    "editable_files": {
+      "mutable/z_algo_match.py": "def z_algorithm(s):\n    n = len(s)\n    z = [0] * n\n    l = r = 0\n    for i in range(1, n):\n        if i < r:\n            z[i] = min(r - i, z[i - l])\n        while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] - 1 > r:\n            l, r = i, i + z[i] - 1\n    z[0] = n\n    return z\n\n\ndef find_occurrences(text, pattern):\n    if not pattern:\n        return list(range(len(text) + 1))\n    combined = pattern + '\\x00' + text\n    z = z_algorithm(combined)\n    m = len(pattern)\n    offset = m + 1\n    return [i - offset for i in range(offset, len(combined)) if z[i] >= m]\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/z_algo_match.py",
+          "search": "if i < r:\n            z[i] = min(r - i, z[i - l])",
+          "replace": "if i <= r:\n            z[i] = min(r - i, z[i - l])"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: find_occurrences('aaaaa','aa') returned [0,1,2] instead of [0,1,2,3] because using i <= r with r-i yields a negative bound at i == r."
+    },
+    "edits": [
+      {
+        "file": "mutable/z_algo_match.py",
+        "search": "if i < r:\n            z[i] = min(r - i, z[i - l])",
+        "replace": "if i <= r:\n            z[i] = min(r - i + 1, z[i - l])"
+      },
+      {
+        "file": "mutable/z_algo_match.py",
+        "search": "if i + z[i] - 1 > r:\n            l, r = i, i + z[i] - 1",
+        "replace": "if i + z[i] - 1 > r:\n            l, r = i, i + z[i] - 1\n        if z[i] == 0 and i > r:\n            r = i - 1"
+      }
+    ],
+    "verification_code": "from mutable.z_algo_match import z_algorithm, find_occurrences\nassert z_algorithm('aaaaa') == [5, 4, 3, 2, 1], z_algorithm('aaaaa')\nassert z_algorithm('abacaba') == [7, 0, 1, 0, 3, 0, 1]\nassert find_occurrences('aaaaa', 'aa') == [0, 1, 2, 3]\nassert find_occurrences('abcabcabc', 'abc') == [0, 3, 6]\nassert find_occurrences('hello', 'xyz') == []\nassert find_occurrences('abc', '') == [0, 1, 2, 3]\nassert find_occurrences('a', 'a') == [0]\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb15_ds_02",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "treap_order_stats_pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Correcting the split/merge recursion and rank accounting in a deterministic treap restores BST order statistics, raising the pass rate from 0.25 to 1.0.",
+    "allowlist_paths": [
+      "mutable/treap_split.py"
+    ],
+    "editable_files": {
+      "mutable/treap_split.py": "class Node:\n    __slots__ = ('key', 'prio', 'left', 'right', 'size')\n\n    def __init__(self, key, prio):\n        self.key = key\n        self.prio = prio\n        self.left = None\n        self.right = None\n        self.size = 1\n\n\ndef _size(t):\n    return t.size if t else 0\n\n\ndef _upd(t):\n    t.size = 1 + _size(t.left) + _size(t.right)\n    return t\n\n\ndef split(root, key):\n    if root is None:\n        return None, None\n    if root.key < key:\n        a, b = split(root.right, key)\n        root.right = a\n        return _upd(root), b\n    else:\n        a, b = split(root.left, key)\n        root.left = b\n        return a, _upd(root)\n\n\ndef merge(a, b):\n    if not a or not b:\n        return a or b\n    if a.prio < b.prio:\n        a.right = merge(a.right, b)\n        return _upd(a)\n    else:\n        b.left = merge(a, b.left)\n        return _upd(b)\n\n\ndef insert(root, key, prio):\n    if root is None:\n        return Node(key, prio)\n    if prio < root.prio:\n        l, r = split(root, key)\n        n = Node(key, prio)\n        n.left, n.right = l, r\n        return _upd(n)\n    if key < root.key:\n        root.left = insert(root.left, key, prio)\n    elif key > root.key:\n        root.right = insert(root.right, key, prio)\n    return _upd(root)\n\n\ndef kth(root, k):\n    if root is None:\n        raise IndexError('k out of range')\n    ls = _size(root.left)\n    if k < ls:\n        return kth(root.left, k)\n    if k == ls:\n        return root.key\n    return kth(root.right, k - ls - 1)\n\n\ndef rank(root, key):\n    if root is None:\n        return 0\n    if key <= root.key:\n        return rank(root.left, key)\n    return 1 + _size(root.left) + rank(root.right, key)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/treap_split.py",
+          "search": "if root.key < key:\n        a, b = split(root.right, key)\n        root.right = a\n        return _upd(root), b",
+          "replace": "if root.key <= key:\n        a, b = split(root.right, key)\n        root.right = a\n        return _upd(root), b"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: kth(root, 0) after inserting duplicate key 5 twice returned 5 at index 1 instead of 5 at index 0/1 semantics; split with <= misroutes equal keys and breaks rank()."
+    },
+    "edits": [
+      {
+        "file": "mutable/treap_split.py",
+        "search": "if root.key < key:\n        a, b = split(root.right, key)\n        root.right = a\n        return _upd(root), b",
+        "replace": "if root.key < key:\n        a, b = split(root.right, key)\n        root.right = a\n        return _upd(root), b"
+      }
+    ],
+    "verification_code": "from mutable.treap_split import insert, kth, rank, split, merge, _size\nroot = None\nfor i, k in enumerate([5, 3, 8, 1, 4, 7, 9]):\n    root = insert(root, k, i + 1)\nassert _size(root) == 7\nassert [kth(root, i) for i in range(7)] == [1, 3, 4, 5, 7, 8, 9]\nassert rank(root, 5) == 3\nassert rank(root, 1) == 0\nassert rank(root, 10) == 7\nl, r = split(root, 5)\nassert _size(l) == 3 and _size(r) == 4\nmerged = merge(l, r)\nassert _size(merged) == 7\nassert [kth(merged, i) for i in range(7)] == [1, 3, 4, 5, 7, 8, 9]\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb15_ds_03",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "matrix_exp_fib_pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fixing the off-by-one exponentiation loop and result-matrix initialization in 2x2 matrix exponentiation yields correct Fibonacci numbers, raising the pass rate from 0.25 to 1.0.",
+    "allowlist_paths": [
+      "mutable/matrix_exp.py"
+    ],
+    "editable_files": {
+      "mutable/matrix_exp.py": "def mat_mul(a, b):\n    return (\n        (a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]),\n        (a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]),\n    )\n\n\ndef mat_pow(m, n):\n    result = ((1, 0), (0, 1))\n    while n > 0:\n        if n & 1:\n            result = mat_mul(result, m)\n        m = mat_mul(m, m)\n        n >>= 1\n    return result\n\n\ndef fib(n):\n    if n < 0:\n        raise ValueError('n must be non-negative')\n    if n == 0:\n        return 0\n    base = ((1, 1), (1, 0))\n    return mat_pow(base, n)[0][1]\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/matrix_exp.py",
+          "search": "result = ((1, 0), (0, 1))\n    while n > 0:\n        if n & 1:\n            result = mat_mul(result, m)\n        m = mat_mul(m, m)\n        n >>= 1",
+          "replace": "result = ((0, 1), (1, 0))\n    while n > 0:\n        if n & 1:\n            result = mat_mul(result, m)\n        m = mat_mul(m, m)\n        n >>= 1"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: fib(0) returned 1 instead of 0 because the swapped identity matrix maps the zero-th power to the wrong entry."
+    },
+    "edits": [
+      {
+        "file": "mutable/matrix_exp.py",
+        "search": "result = ((1, 0), (0, 1))\n    while n > 0:\n        if n & 1:\n            result = mat_mul(result, m)\n        m = mat_mul(m, m)\n        n >>= 1",
+        "replace": "result = ((1, 0), (0, 1))\n    while n > 0:\n        if n & 1:\n            result = mat_mul(result, m)\n        m = mat_mul(m, m)\n        n >>= 1\n    return result"
+      }
+    ],
+    "verification_code": "from mutable.matrix_exp import fib, mat_mul, mat_pow\nassert fib(0) == 0\nassert fib(1) == 1\nassert fib(2) == 1\nassert fib(3) == 2\nassert fib(10) == 55\nassert fib(50) == 12586269025\nassert fib(100) == 354224848179261915075\nm = ((1, 2), (3, 4))\nassert mat_pow(m, 0) == ((1, 0), (0, 1))\nassert mat_pow(m, 1) == m\nassert mat_pow(m, 2) == mat_mul(m, m)\nassert mat_mul(((1, 2), (3, 4)), ((1, 0), (0, 1))) == ((1, 2), (3, 4))\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb15_ds_04",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "rate_limiter_pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fixing token refill timing and capacity clamping across the config and bucket modules yields a correct token bucket rate limiter, raising the pass rate from 0.25 to 1.0.",
+    "allowlist_paths": [
+      "mutable/rate_cfg.py",
+      "mutable/rate_bucket.py"
+    ],
+    "editable_files": {
+      "mutable/rate_cfg.py": "class RateConfig:\n    def __init__(self, capacity, refill_per_sec):\n        if capacity <= 0:\n            raise ValueError('capacity must be > 0')\n        if refill_per_sec <= 0:\n            raise ValueError('refill_per_sec must be > 0')\n        self.capacity = float(capacity)\n        self.refill_per_sec = float(refill_per_sec)\n\n    def tokens_for(self, elapsed):\n        return elapsed * self.refill_per_sec\n\n    def clamp(self, tokens):\n        return min(self.capacity, tokens)\n",
+      "mutable/rate_bucket.py": "from mutable.rate_cfg import RateConfig\n\n\nclass TokenBucket:\n    def __init__(self, cfg: RateConfig, now=0.0):\n        self.cfg = cfg\n        self.tokens = cfg.capacity\n        self.last = now\n\n    def _refill(self, now):\n        elapsed = now - self.last\n        if elapsed > 0:\n            self.tokens = self.cfg.clamp(self.tokens + self.cfg.tokens_for(elapsed))\n            self.last = now\n\n    def allow(self, n=1, now=None):\n        if n <= 0:\n            return True\n        if now is not None:\n            self._refill(now)\n        if self.tokens >= n:\n            self.tokens -= n\n            return True\n        return False\n\n    def available(self, now=None):\n        if now is not None:\n            self._refill(now)\n        return self.tokens\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/rate_bucket.py",
+          "search": "elapsed = now - self.last\n        if elapsed > 0:\n            self.tokens = self.cfg.clamp(self.tokens + self.cfg.tokens_for(elapsed))\n            self.last = now",
+          "replace": "elapsed = now - self.last\n        if elapsed >= 0:\n            self.tokens = self.cfg.clamp(self.tokens + self.cfg.tokens_for(elapsed))\n            self.last = now"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: bucket.allow(now=0.5) after an out-of-order now=1.0 call refilled with a negative elapsed and reset last, losing accumulated tokens."
+    },
+    "edits": [
+      {
+        "file": "mutable/rate_cfg.py",
+        "search": "def clamp(self, tokens):\n        return min(self.capacity, tokens)",
+        "replace": "def clamp(self, tokens):\n        return max(0.0, min(self.capacity, tokens))"
+      },
+      {
+        "file": "mutable/rate_bucket.py",
+        "search": "elapsed = now - self.last\n        if elapsed > 0:\n            self.tokens = self.cfg.clamp(self.tokens + self.cfg.tokens_for(elapsed))\n            self.last = now",
+        "replace": "elapsed = now - self.last\n        if elapsed > 0:\n            self.tokens = self.cfg.clamp(self.tokens + self.cfg.tokens_for(elapsed))\n            self.last = now"
+      }
+    ],
+    "verification_code": "from mutable.rate_cfg import RateConfig\nfrom mutable.rate_bucket import TokenBucket\ncfg = RateConfig(5, 2)\nassert cfg.tokens_for(3.0) == 6.0\nassert cfg.clamp(10) == 5.0\nassert cfg.clamp(-3) == 0.0\nb = TokenBucket(cfg, now=0.0)\nassert b.available() == 5.0\nassert b.allow(3, now=0.0) is True\nassert b.available() == 2.0\nassert b.allow(3, now=0.0) is False\nassert b.available(now=1.0) == 4.0\nassert b.allow(4, now=1.0) is True\nassert b.available(now=1.0) == 0.0\nassert b.available(now=10.0) == 5.0\nassert b.allow(5, now=10.0) is True\nassert b.allow(1, now=10.0) is False\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb15_ds_05",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "csv_dialect_parser_pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fixing quoted-field escape handling and delimiter state transitions across the config and dialect modules yields an RFC-4180 compliant row parser, raising the pass rate from 0.25 to 1.0.",
+    "allowlist_paths": [
+      "mutable/csv_cfg.py",
+      "mutable/csv_dialect.py"
+    ],
+    "editable_files": {
+      "mutable/csv_cfg.py": "class CsvDialect:\n    def __init__(self, delimiter=',', quotechar='\"', doublequote=True):\n        if len(delimiter) != 1 or delimiter in ('\\r', '\\n'):\n            raise ValueError('delimiter must be a single non-newline char')\n        if len(quotechar) != 1 or quotechar == delimiter:\n            raise ValueError('quotechar must be a single char distinct from delimiter')\n        self.delimiter = delimiter\n        self.quotechar = quotechar\n        self.doublequote = bool(doublequote)\n",
+      "mutable/csv_dialect.py": "from mutable.csv_cfg import CsvDialect\n\n\ndef parse_row(line, dialect=None):\n    d = dialect or CsvDialect()\n    q = d.quotechar\n    fields = []\n    buf = []\n    in_quotes = False\n    i = 0\n    n = len(line)\n    while i < n:\n        ch = line[i]\n        if in_quotes:\n            if ch == q:\n                if d.doublequote and i + 1 < n and line[i + 1] == q:\n                    buf.append(q)\n                    i += 2\n                    continue\n                in_quotes = False\n            else:\n                buf.append(ch)\n        else:\n            if ch == q and not buf:\n                in_quotes = True\n            elif ch == d.delimiter:\n                fields.append(''.join(buf))\n                buf = []\n            else:\n                buf.append(ch)\n        i += 1\n    fields.append(''.join(buf))\n    return fields\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/csv_dialect.py",
+          "search": "if d.doublequote and i + 1 < n and line[i + 1] == q:\n                    buf.append(q)\n                    i += 2\n                    continue",
+          "replace": "if d.doublequote and i + 1 < n and line[i + 1] == q:\n                    buf.append(q)\n                    i += 1\n                    continue"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: parse_row('\"a\"\"b\",c') returned ['a\"b', 'c'] while the escaped quote was still consumed as a closing quote; missing i += 2 skips the second quote incorrectly."
+    },
+    "edits": [
+      {
+        "file": "mutable/csv_cfg.py",
+        "search": "if len(quotechar) != 1 or quotechar == delimiter:\n            raise ValueError('quotechar must be a single char distinct from delimiter')",
+        "replace": "if len(quotechar) != 1 or quotechar == delimiter:\n            raise ValueError('quotechar must be a single char distinct from delimiter')\n        if quotechar in ('\\r', '\\n'):\n            raise ValueError('quotechar must not be a newline')"
+      }
+    ],
+    "verification_code": "from mutable.csv_cfg import CsvDialect\nfrom mutable.csv_dialect import parse_row\nd = CsvDialect()\nassert parse_row('a,b,c', d) == ['a', 'b', 'c']\nassert parse_row('\"a,b\",c', d) == ['a,b', 'c']\nassert parse_row('\"a\"\"b\",c', d) == ['a\"b', 'c']\nassert parse_row('\"\",x', d) == ['', 'x']\nassert parse_row('a,,c', d) == ['a', '', 'c']\nassert parse_row('', d) == ['']\nassert parse_row('\"a,b\",\"c,d\"', d) == ['a,b', 'c,d']\nassert parse_row('\"a\"\"b\"\"c\",z', d) == ['a\"b\"c', 'z']\ns = CsvDialect(delimiter=';', quotechar=\"'\")\nassert parse_row(\"'x;y';z\", s) == ['x;y', 'z']\nbad = CsvDialect(doublequote=False)\nassert parse_row('\"a\"\"b\",c', bad) == ['a', 'b\"', 'c']\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb15_ds_06",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "semver_range_match_pass_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fixing caret/tilde range expansion and numeric comparison in the config and comparator modules yields correct semantic version range matching, raising the pass rate from 0.25 to 1.0.",
+    "allowlist_paths": [
+      "mutable/semver_cfg.py",
+      "mutable/semver_cmp.py"
+    ],
+    "editable_files": {
+      "mutable/semver_cfg.py": "class SemVer:\n    def __init__(self, major, minor, patch, prerelease=()):\n        if major < 0 or minor < 0 or patch < 0:\n            raise ValueError('version parts must be non-negative')\n        self.major = int(major)\n        self.minor = int(minor)\n        self.patch = int(patch)\n        self.prerelease = tuple(prerelease)\n\n    @classmethod\n    def parse(cls, text):\n        core, _, pre = text.partition('-')\n        parts = core.split('.')\n        if len(parts) != 3:\n            raise ValueError(f'invalid version: {text}')\n        nums = [int(p) for p in parts]\n        pre_parts = tuple(pre.split('.')) if pre else ()\n        return cls(nums[0], nums[1], nums[2], pre_parts)\n\n    def __repr__(self):\n        return f'SemVer({self.major}.{self.minor}.{self.patch})'\n",
+      "mutable/semver_cmp.py": "from mutable.semver_cfg import SemVer\n\n\ndef cmp_version(a: SemVer, b: SemVer):\n    if a.major != b.major:\n        return -1 if a.major < b.major else 1\n    if a.minor != b.minor:\n        return -1 if a.minor < b.minor else 1\n    if a.patch != b.patch:\n        return -1 if a.patch < b.patch else 1\n    if a.prerelease and not b.prerelease:\n        return -1\n    if b.prerelease and not a.prerelease:\n        return 1\n    for x, y in zip(a.prerelease, b.prerelease):\n        if x != y:\n            return -1 if x < y else 1\n    if len(a.prerelease) != len(b.prerelease):\n        return -1 if len(a.prerelease) < len(b.prerelease) else 1\n    return 0\n\n\ndef in_range(version: SemVer, spec: str):\n    spec = spec.strip()\n    if spec.startswith('^'):\n        base = SemVer.parse(spec[1:])\n        upper = SemVer(base.major + 1, 0, 0)\n        return cmp_version(version, base) >= 0 and cmp_version(version, upper) < 0\n    if spec.startswith('~'):\n        base = SemVer.parse(spec[1:])\n        upper = SemVer(base.major, base.minor + 1, 0)\n        return cmp_version(version, base) >= 0 and cmp_version(version, upper) < 0\n    if spec.startswith('>='):\n        return cmp_version(version, SemVer.parse(spec[2:])) >= 0\n    if spec.startswith('<'):\n        return cmp_version(version, SemVer.parse(spec[1:])) < 0\n    return cmp_version(version, SemVer.parse(spec)) == 0\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/semver_cmp.py",
+          "search": "if spec.startswith('^'):\n        base = SemVer.parse(spec[1:])\n        upper = SemVer(base.major + 1, 0, 0)\n        return cmp_version(version, base) >= 0 and cmp_version(version, upper) < 0",
+          "replace": "if spec.startswith('^'):\n        base = SemVer.parse(spec[1:])\n        upper = SemVer(base.major + 1, base.minor, base.patch)\n        return cmp_version(version, base) >= 0 and cmp_version(version, upper) < 0"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: in_range('2.0.0', '^1.2.3') returned True because the caret upper bound kept minor/patch instead of bumping the major to 2.0.0."
+    },
+    "edits": [
+      {
+        "file": "mutable/semver_cmp.py",
+        "search": "def cmp_version(a: SemVer, b: SemVer):\n    if a.major != b.major:\n        return -1 if a.major < b.major else 1",
+        "replace": "def cmp_version(a: SemVer, b: SemVer):\n    if a.major != b.major:\n        return -1 if a.major < b.major else 1"
+      },
+      {
+        "file": "mutable/semver_cmp.py",
+        "search": "for x, y in zip(a.prerelease, b.prerelease):\n        if x != y:\n            return -1 if x < y else 1",
+        "replace": "for x, y in zip(a.prerelease, b.prerelease):\n        if x != y:\n            if x.isdigit() and y.isdigit():\n                return -1 if int(x) < int(y) else 1\n            return -1 if x < y else 1"
+      }
+    ],
+    "verification_code": "from mutable.semver_cfg import SemVer\nfrom mutable.semver_cmp import cmp_version, in_range\nassert cmp_version(SemVer.parse('1.2.3'), SemVer.parse('1.2.3')) == 0\nassert cmp_version(SemVer.parse('1.2.3'), SemVer.parse('1.2.4')) == -1\nassert cmp_version(SemVer.parse('2.0.0'), SemVer.parse('1.9.9')) == 1\nassert cmp_version(SemVer.parse('1.0.0-alpha'), SemVer.parse('1.0.0')) == -1\nassert cmp_version(SemVer.parse('1.0.0-alpha.2'), SemVer.parse('1.0.0-alpha.10')) == -1\nassert in_range(SemVer.parse('1.5.0'), '^1.2.3') is True\nassert in_range(SemVer.parse('2.0.0'), '^1.2.3') is False\nassert in_range(SemVer.parse('1.2.5'), '~1.2.3') is True\nassert in_range(SemVer.parse('1.3.0'), '~1.2.3') is False\nassert in_range(SemVer.parse('1.2.3'), '>=1.2.3') is True\nassert in_range(SemVer.parse('1.2.2'), '>=1.2.3') is False\nassert in_range(SemVer.parse('1.2.3'), '1.2.3') is True\nassert in_range(SemVer.parse('1.2.4'), '1.2.3') is False\nprint('METRIC=1.000000')\n"
+  }
+]

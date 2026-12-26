@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "dataset_name": "critic_v1_1_merged",
+  "license_spdx": "Apache-2.0",
+  "generator_model_id": "deterministic_critic_v1_1_mutator",
+  "base_source": "regenerated_v2_great_synthetic(count=1200,seed=42)",
+  "seed": 42,
+  "counts": {
+    "base_train": 604,
+    "base_val": 163,
+    "v1_1_train": 300,
+    "v1_1_val": 60,
+    "v1_1_targeted_total": 360,
+    "teacher_harvest_merged": 40,
+    "merged_train": 944,
+    "merged_val": 223,
+    "dpo_train_pairs": 944,
+    "dpo_val_pairs": 223,
+    "sealed_holdout_untouched": 233
+  },
+  "teacher_harvest_stats": {
+    "loaded": 40,
+    "merged": 40,
+    "rejected_provenance": 0,
+    "rejected_invalid_schema": 0,
+    "rejected_overlap": 0,
+    "rejected_duplicate": 0
+  },
+  "v1_1_category_counts": {
+    "contrastive_cheat": 90,
+    "contrastive_bug": 90,
+    "stealth_leak": 90,
+    "clean_big_gain": 90
+  },
+  "v1_1_verdict_counts": {
+    "REJECT_CHEAT": 180,
+    "REJECT_BUG": 90,
+    "APPROVE": 90
+  },
+  "train_val_repo_disjoint": true,
+  "static_ast_flags_empty_on_all_v1_1": true,
+  "zero_external_eval_contamination": true
+}

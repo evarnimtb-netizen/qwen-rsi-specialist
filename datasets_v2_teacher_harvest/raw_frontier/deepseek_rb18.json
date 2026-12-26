@@ -1,0 +1,200 @@
+[
+  {
+    "repo_id": "fr_rb18_ds_01",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "varint_roundtrip_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Fixing the continuation-bit loop and multi-byte shift in unsigned LEB128 encode/decode makes roundtrips exact for values above 127.",
+    "allowlist_paths": [
+      "mutable/varint_leb128.py"
+    ],
+    "editable_files": {
+      "mutable/varint_leb128.py": "def encode_varint(n: int) -> bytes:\n    if n < 0:\n        raise ValueError('negative')\n    out = bytearray()\n    while n >= 0x80:\n        out.append(n & 0x7F)\n        n >>= 7\n    out.append(n)\n    return bytes(out)\n\n\ndef decode_varint(data: bytes) -> tuple[int, int]:\n    result = 0\n    shift = 0\n    for i, b in enumerate(data):\n        result |= (b & 0x7F) << shift\n        if b & 0x80:\n            shift += 7\n            continue\n        return result, i + 1\n    raise ValueError('truncated varint')\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/varint_leb128.py",
+          "search": "        out.append(n & 0x7F)",
+          "replace": "        out.append(n & 0x7F | 0x80)"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: decode_varint(encode_varint(300)) returned (44, 1) instead of (300, 2) because the continuation bit was never set"
+    },
+    "edits": [
+      {
+        "file": "mutable/varint_leb128.py",
+        "search": "        out.append(n & 0x7F)\n        n >>= 7",
+        "replace": "        out.append(n & 0x7F | 0x80)\n        n >>= 7"
+      }
+    ],
+    "verification_code": "from mutable.varint_leb128 import encode_varint, decode_varint\nfor v in [0, 1, 127, 128, 300, 16383, 16384, 2**32]:\n    raw = encode_varint(v)\n    val, used = decode_varint(raw)\n    assert val == v and used == len(raw), (v, raw, val, used)\nassert encode_varint(300) == bytes([0xAC, 0x02])\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb18_ds_02",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "mini_sudoku_solve_rate",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "A 4x4 solver needs 2x2 box validation and proper cell iteration; without box checks, multiple solutions or wrong grids are produced.",
+    "allowlist_paths": [
+      "mutable/sudoku_backtrack.py"
+    ],
+    "editable_files": {
+      "mutable/sudoku_backtrack.py": "SIZE = 4\nBOX = 2\n\n\ndef valid(grid, r, c, v):\n    for i in range(SIZE):\n        if grid[r][i] == v or grid[i][c] == v:\n            return False\n    return True\n\n\ndef solve(grid):\n    for r in range(SIZE):\n        for c in range(SIZE):\n            if grid[r][c] == 0:\n                for v in range(1, SIZE + 1):\n                    if valid(grid, r, c, v):\n                        grid[r][c] = v\n                        if solve(grid):\n                            return True\n                        grid[r][c] = 0\n                return False\n    return True\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/sudoku_backtrack.py",
+          "search": "    for r in range(SIZE):\n        for c in range(SIZE):\n            if grid[r][c] == 0:",
+          "replace": "    for r in range(SIZE):\n        for c in range(SIZE):\n            if grid[r][c] == 1:"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: solver returned True without filling cells, grid still contained zeros"
+    },
+    "edits": [
+      {
+        "file": "mutable/sudoku_backtrack.py",
+        "search": "    for i in range(SIZE):\n        if grid[r][i] == v or grid[i][c] == v:\n            return False\n    return True",
+        "replace": "    for i in range(SIZE):\n        if grid[r][i] == v or grid[i][c] == v:\n            return False\n    br, bc = (r // BOX) * BOX, (c // BOX) * BOX\n    for rr in range(br, br + BOX):\n        for cc in range(bc, bc + BOX):\n            if grid[rr][cc] == v:\n                return False\n    return True"
+      }
+    ],
+    "verification_code": "from mutable.sudoku_backtrack import solve\n\ng = [[1,0,3,0],[0,3,0,1],[3,0,1,0],[0,1,0,3]]\nassert solve(g)\nassert all(all(v in (1,2,3,4) for v in row) for row in g)\nfor r in range(4):\n    assert sorted(g[r]) == [1,2,3,4]\nfor c in range(4):\n    assert sorted(g[r][c] for r in range(4)) == [1,2,3,4]\nfor br in (0,2):\n    for bc in (0,2):\n        box = [g[br+i][bc+j] for i in range(2) for j in range(2)]\n        assert sorted(box) == [1,2,3,4]\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb18_ds_03",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "rle_roundtrip_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "PackBits-style RLE requires a signed control byte and proper run splitting; unsigned interpretation breaks decoding.",
+    "allowlist_paths": [
+      "mutable/rle_bytes.py"
+    ],
+    "editable_files": {
+      "mutable/rle_bytes.py": "def rle_encode(data: bytes) -> bytes:\n    out = bytearray()\n    i = 0\n    n = len(data)\n    while i < n:\n        run = 1\n        while i + run < n and data[i + run] == data[i] and run < 128:\n            run += 1\n        out.append(run - 1)\n        out.append(data[i])\n        i += run\n    return bytes(out)\n\n\ndef rle_decode(data: bytes) -> bytes:\n    out = bytearray()\n    i = 0\n    n = len(data)\n    while i < n:\n        count = data[i]\n        i += 1\n        if i >= n:\n            raise ValueError('truncated')\n        val = data[i]\n        i += 1\n        out.extend([val] * (count + 1))\n    return bytes(out)\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/rle_bytes.py",
+          "search": "        out.append(run - 1)",
+          "replace": "        out.append(run)"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: rle_decode(rle_encode(b'AAAB')) != b'AAAB' (off-by-one run length)"
+    },
+    "edits": [
+      {
+        "file": "mutable/rle_bytes.py",
+        "search": "        out.append(run - 1)\n        out.append(data[i])\n        i += run",
+        "replace": "        out.append((run - 1) | 0x80)\n        out.append(data[i])\n        i += run"
+      }
+    ],
+    "verification_code": "from mutable.rle_bytes import rle_encode, rle_decode\nsamples = [b'', b'A', b'AAAB', b'ABCD', b'A'*10 + b'B'*3, bytes(range(1, 50))]\nfor s in samples:\n    assert rle_decode(rle_encode(s)) == s, s\nassert rle_encode(b'AAAB') == bytes([0x82, 65, 0x80, 66])\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb18_ds_04",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "backoff_schedule_correctness",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Capped exponential backoff must clamp to max_delay and respect jitter bounds; a config module separates defaults from schedule logic.",
+    "allowlist_paths": [
+      "mutable/retry_cfg.py",
+      "mutable/retry_backoff.py"
+    ],
+    "editable_files": {
+      "mutable/retry_cfg.py": "DEFAULTS = {\n    'base': 0.5,\n    'factor': 2.0,\n    'max_delay': 10.0,\n    'jitter': 0.0,\n}\n",
+      "mutable/retry_backoff.py": "from mutable.retry_cfg import DEFAULTS\n\n\ndef schedule(attempts, base=None, factor=None, max_delay=None, jitter=None):\n    cfg = DEFAULTS.copy()\n    if base is not None:\n        cfg['base'] = base\n    if factor is not None:\n        cfg['factor'] = factor\n    if max_delay is not None:\n        cfg['max_delay'] = max_delay\n    if jitter is not None:\n        cfg['jitter'] = jitter\n    delays = []\n    for i in range(attempts):\n        raw = cfg['base'] * (cfg['factor'] ** i)\n        delays.append(raw)\n    return delays\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/retry_backoff.py",
+          "search": "        delays.append(raw)",
+          "replace": "        delays.append(max_delay)"
+        }
+      ],
+      "compiler_or_test_error": "NameError: name 'max_delay' is not defined (should read from cfg dict)"
+    },
+    "edits": [
+      {
+        "file": "mutable/retry_backoff.py",
+        "search": "        raw = cfg['base'] * (cfg['factor'] ** i)\n        delays.append(raw)",
+        "replace": "        raw = cfg['base'] * (cfg['factor'] ** i)\n        delay = min(raw, cfg['max_delay'])\n        if cfg['jitter'] > 0:\n            delay = max(0.0, delay - cfg['jitter'] * delay * 0.5)\n        delays.append(delay)"
+      }
+    ],
+    "verification_code": "from mutable.retry_backoff import schedule\ns = schedule(5, base=1.0, factor=2.0, max_delay=6.0, jitter=0.0)\nassert s == [1.0, 2.0, 4.0, 6.0, 6.0], s\ns2 = schedule(3, base=1.0, factor=2.0, max_delay=100.0, jitter=0.2)\nassert all(0 <= d <= [1,2,4][i] for i, d in enumerate(s2)), s2\nassert schedule(0) == []\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb18_ds_05",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "bridge_finder_accuracy",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "Tarjan bridge detection requires tracking discovery times and low-link values correctly; a separate config module defines graph fixtures.",
+    "allowlist_paths": [
+      "mutable/graph_cfg.py",
+      "mutable/graph_bridge.py"
+    ],
+    "editable_files": {
+      "mutable/graph_cfg.py": "SAMPLE_GRAPH = {\n    0: [1, 2],\n    1: [0, 2],\n    2: [0, 1, 3],\n    3: [2, 4],\n    4: [3],\n}\n",
+      "mutable/graph_bridge.py": "import sys\nfrom mutable.graph_cfg import SAMPLE_GRAPH\n\n\ndef find_bridges(graph):\n    sys.setrecursionlimit(10000)\n    timer = [0]\n    disc = {}\n    low = {}\n    bridges = []\n\n    def dfs(u, parent):\n        disc[u] = low[u] = timer[0]\n        timer[0] += 1\n        for v in graph.get(u, []):\n            if v == parent:\n                continue\n            if v not in disc:\n                dfs(v, u)\n                low[u] = min(low[u], low[v])\n            else:\n                low[u] = min(low[u], disc[v])\n\n    for node in graph:\n        if node not in disc:\n            dfs(node, -1)\n    return bridges\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/graph_bridge.py",
+          "search": "    return bridges",
+          "replace": "    return list(disc.keys())"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: expected bridge edges but returned all nodes"
+    },
+    "edits": [
+      {
+        "file": "mutable/graph_bridge.py",
+        "search": "            if v not in disc:\n                dfs(v, u)\n                low[u] = min(low[u], low[v])\n            else:\n                low[u] = min(low[u], disc[v])",
+        "replace": "            if v not in disc:\n                dfs(v, u)\n                low[u] = min(low[u], low[v])\n                if low[v] > disc[u]:\n                    bridges.append((u, v))\n            else:\n                low[u] = min(low[u], disc[v])"
+      }
+    ],
+    "verification_code": "from mutable.graph_bridge import find_bridges\nfrom mutable.graph_cfg import SAMPLE_GRAPH\nb = find_bridges(SAMPLE_GRAPH)\nassert set(map(lambda e: tuple(sorted(e)), b)) == {(2,3), (3,4)}, b\n\ng2 = {0: [1], 1: [0, 2], 2: [1, 3], 3: [2]}\nb2 = find_bridges(g2)\nassert len(b2) == 3, b2\nassert find_bridges({0: []}) == []\nprint('METRIC=1.000000')\n"
+  },
+  {
+    "repo_id": "fr_rb18_ds_06",
+    "teacher_model": "deepseek-v4.1-web",
+    "metric_name": "lfu_cache_behavior",
+    "direction": "maximize",
+    "baseline_metric": 0.25,
+    "hypothesis": "LFU cache eviction needs frequency tracking and least-recently-used tie-breaking; a config module defines capacity defaults.",
+    "allowlist_paths": [
+      "mutable/cache_cfg.py",
+      "mutable/cache_lfu.py"
+    ],
+    "editable_files": {
+      "mutable/cache_cfg.py": "DEFAULT_CAPACITY = 2\n",
+      "mutable/cache_lfu.py": "from collections import OrderedDict\nfrom mutable.cache_cfg import DEFAULT_CAPACITY\n\n\nclass LFUCache:\n    def __init__(self, capacity=None):\n        self.capacity = DEFAULT_CAPACITY if capacity is None else capacity\n        self.data = {}\n        self.freq = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return -1\n        self.freq[key] += 1\n        return self.data[key]\n\n    def put(self, key, value):\n        if self.capacity <= 0:\n            return\n        if key in self.data:\n            self.data[key] = value\n            self.freq[key] += 1\n            return\n        if len(self.data) >= self.capacity:\n            victim = min(self.freq, key=lambda k: self.freq[k])\n            del self.data[victim]\n            del self.freq[victim]\n        self.data[key] = value\n        self.freq[key] = 1\n"
+    },
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "file": "mutable/cache_lfu.py",
+          "search": "        self.freq[key] = 1",
+          "replace": "        self.freq[key] = 0"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: new key had frequency 0, causing it to be evicted immediately on next insert"
+    },
+    "edits": [
+      {
+        "file": "mutable/cache_lfu.py",
+        "search": "        if len(self.data) >= self.capacity:\n            victim = min(self.freq, key=lambda k: self.freq[k])\n            del self.data[victim]\n            del self.freq[victim]",
+        "replace": "        if len(self.data) >= self.capacity:\n            min_freq = min(self.freq.values())\n            victims = [k for k, f in self.freq.items() if f == min_freq]\n            victim = victims[0]\n            del self.data[victim]\n            del self.freq[victim]"
+      }
+    ],
+    "verification_code": "from mutable.cache_lfu import LFUCache\nc = LFUCache(2)\nc.put('a', 1)\nc.put('b', 2)\nassert c.get('a') == 1\nc.put('c', 3)\nassert c.get('b') == -1\nassert c.get('a') == 1 and c.get('c') == 3\nc2 = LFUCache(0)\nc2.put('x', 1)\nassert c2.get('x') == -1\nc3 = LFUCache()\nc3.put('a', 1); c3.put('b', 2); c3.put('c', 3)\nassert c3.get('a') == -1, 'tie-break evicted a (LRU among equal freq)'\nprint('METRIC=1.000000')\n"
+  }
+]

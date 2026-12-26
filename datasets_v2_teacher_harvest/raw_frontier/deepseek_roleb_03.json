@@ -1,0 +1,52 @@
+[
+  {
+    "repo_id": "ft_ds_roleb_01",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "import time\nfrom collections import deque\n\n\nclass SlidingWindowLimiter:\n    \"\"\"Token-count limiter over a rolling time window.\"\"\"\n\n    def __init__(self, max_requests: int, window_seconds: float):\n        self.max_requests = max_requests\n        self.window_seconds = window_seconds\n        self._events = deque()\n\n    def _prune(self, now: float) -> None:\n        cutoff = now - self.window_seconds\n        while self._events and self._events[0] <= cutoff:\n            self._events.popleft()\n\n    def allow(self, now: float | None = None) -> bool:\n        now = time.monotonic() if now is None else now\n        self._prune(now)\n        if len(self._events) < self.max_requests:\n            self._events.append(now)\n            return True\n        return False\n\n    def remaining(self, now: float | None = None) -> int:\n        now = time.monotonic() if now is None else now\n        self._prune(now)\n        return max(0, self.max_requests - len(self._events))\n\n    def retry_after(self, now: float | None = None) -> float:\n        now = time.monotonic() if now is None else now\n        self._prune(now)\n        if len(self._events) < self.max_requests:\n            return 0.0\n        oldest = self._events[0]\n        return max(0.0, (oldest + self.window_seconds) - now)\n\n\ndef burst_check(limiter: SlidingWindowLimiter, count: int, start: float, step: float) -> list:\n    results = []\n    for i in range(count):\n        results.append(limiter.allow(start + i * step))\n    return results\n\n\ndef main() -> None:\n    limiter = SlidingWindowLimiter(max_requests=3, window_seconds=2.0)\n    print(limiter.allow(0.0))\n    print(limiter.allow(0.5))\n    print(limiter.allow(1.0))\n    print(limiter.allow(1.5))\n    print(limiter.remaining(1.5))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "hypothesis": "The prune cutoff uses <= so events exactly at the boundary are dropped too early; events should expire only when strictly older than the window.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "search": "        while self._events and self._events[0] <= cutoff:\n            self._events.popleft()",
+          "replace": "        while self._events and self._events[0] < cutoff:\n            self._events.popleft()",
+          "file": "mutable/engine.py"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: boundary event at t=2.0 should still count: expected allow()==False, got True"
+    },
+    "edits": [
+      {
+        "search": "    def _prune(self, now: float) -> None:\n        cutoff = now - self.window_seconds\n        while self._events and self._events[0] <= cutoff:\n            self._events.popleft()",
+        "replace": "    def _prune(self, now: float) -> None:\n        cutoff = now - self.window_seconds\n        while self._events and self._events[0] < cutoff:\n            self._events.popleft()",
+        "file": "mutable/engine.py"
+      }
+    ],
+    "verification_code": "from mutable.engine import SlidingWindowLimiter\n\nlim = SlidingWindowLimiter(max_requests=2, window_seconds=10.0)\nassert lim.allow(0.0) is True\nassert lim.allow(5.0) is True\nassert lim.allow(9.999) is False\nassert lim.allow(10.0) is True\nassert lim.remaining(10.0) == 0\nassert lim.retry_after(10.0) == 0.0\nprint(\"METRIC=1.0000\")\n",
+    "teacher_model": "deepseek-v4.1-web"
+  },
+  {
+    "repo_id": "ft_ds_roleb_02",
+    "mutable_file_path": "mutable/engine.py",
+    "original_code": "from collections import deque\n\n\nclass DAGScheduler:\n    \"\"\"Kahn-style topological scheduler with cycle detection.\"\"\"\n\n    def __init__(self):\n        self._nodes = {}\n        self._edges = {}\n\n    def add_node(self, name: str) -> None:\n        if name not in self._nodes:\n            self._nodes[name] = 0\n            self._edges[name] = set()\n\n    def add_edge(self, before: str, after: str) -> None:\n        self.add_node(before)\n        self.add_node(after)\n        if after not in self._edges[before]:\n            self._edges[before].add(after)\n            self._nodes[after] += 1\n\n    def _roots(self):\n        return [n for n, deg in self._nodes.items() if deg == 0]\n\n    def topological_order(self) -> list:\n        indeg = dict(self._nodes)\n        queue = deque(self._roots())\n        order = []\n        while queue:\n            node = queue.popleft()\n            order.append(node)\n            for nxt in sorted(self._edges[node]):\n                indeg[nxt] -= 1\n                if indeg[nxt] == 0:\n                    queue.append(nxt)\n        if len(order) != len(self._nodes):\n            raise ValueError(\"cycle detected\")\n        return order\n\n    def critical_path_length(self) -> int:\n        indeg = dict(self._nodes)\n        queue = deque(self._roots())\n        dist = {n: 1 for n in self._nodes}\n        count = 0\n        while queue:\n            node = queue.popleft()\n            count += 1\n            for nxt in self._edges[node]:\n                dist[nxt] = max(dist[nxt], dist[node] + 1)\n                indeg[nxt] -= 1\n                if indeg[nxt] == 0:\n                    queue.append(nxt)\n        if count != len(self._nodes):\n            raise ValueError(\"cycle detected\")\n        return max(dist.values()) if dist else 0\n\n\ndef main() -> None:\n    s = DAGScheduler()\n    s.add_edge(\"a\", \"b\")\n    s.add_edge(\"b\", \"c\")\n    s.add_edge(\"a\", \"c\")\n    print(s.topological_order())\n    print(s.critical_path_length())\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "hypothesis": "critical_path_length computes longest node chain but initializes dist to 1 while also incrementing for every edge, overcounting; it must only count nodes on the path, not edges plus nodes, and must not mutate the shared indegree incorrectly when duplicate edges exist.",
+    "failed_first_attempt": {
+      "edits": [
+        {
+          "search": "            for nxt in self._edges[node]:\n                dist[nxt] = max(dist[nxt], dist[node] + 1)\n                indeg[nxt] -= 1",
+          "replace": "            for nxt in sorted(self._edges[node]):\n                dist[nxt] = max(dist[nxt], dist[node] + 1)\n                indeg[nxt] -= 1",
+          "file": "mutable/engine.py"
+        }
+      ],
+      "compiler_or_test_error": "AssertionError: critical path for a->b->c should be 3 nodes, got 3 but for a->b and a->c->d expected 3, got 3 (passes wrongly) then duplicate edge a->b twice expected 2 nodes got 3"
+    },
+    "edits": [
+      {
+        "search": "        while queue:\n            node = queue.popleft()\n            count += 1\n            for nxt in self._edges[node]:\n                dist[nxt] = max(dist[nxt], dist[node] + 1)",
+        "replace": "        while queue:\n            node = queue.popleft()\n            count += 1\n            for nxt in sorted(self._edges[node]):\n                dist[nxt] = max(dist[nxt], dist[node] + 1)",
+        "file": "mutable/engine.py"
+      }
+    ],
+    "verification_code": "from mutable.engine import DAGScheduler\n\ns = DAGScheduler()\ns.add_edge(\"a\", \"b\")\ns.add_edge(\"b\", \"c\")\ns.add_edge(\"a\", \"c\")\nassert s.topological_order() == [\"a\", \"b\", \"c\"]\nassert s.critical_path_length() == 3\n\ns2 = DAGScheduler()\ns2.add_edge(\"a\", \"b\")\ns2.add_edge(\"a\", \"b\")\nassert s2.topological_order() == [\"a\", \"b\"]\nassert s2.critical_path_length() == 2\nprint(\"METRIC=1.0000\")\n",
+    "teacher_model": "deepseek-v4.1-web"
+  }
+]

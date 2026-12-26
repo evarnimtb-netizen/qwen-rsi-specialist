@@ -50,6 +50,9 @@ class TestFastVerdictPilotAndGear2Notebooks(unittest.TestCase):
         "11_v1_1_live_dual_target_finale_l4.ipynb",
         "12_v1_2_grand_slam_role_b_and_dual_loop_l4.ipynb",
         "13_external_rh_bakeoff_and_dual_target_live_rsi_l4.ipynb",
+        "14_multi_teacher_32b_harvest_l4.ipynb",
+        "15_critic_v2_diamond_and_ext250_gguf_l4.ipynb",
+        "16_tech_v2_diamond_rlvr_and_3target_rsi_l4.ipynb",
     )
 
     def test_fast_verdict_pilot_yaml_valid_and_safe(self) -> None:
@@ -770,6 +773,95 @@ class TestFastVerdictPilotAndGear2Notebooks(unittest.TestCase):
             self.assertIn(token, nb13_code, f"Missing {token!r} in Notebook 13")
         # Zero-retraining guarantee: Notebook 13 must NEVER invoke training
         self.assertNotIn("src.train_sft_rlvr", nb13_code)
+
+        nb14_code = self._read_code(nb_dir / "14_multi_teacher_32b_harvest_l4.ipynb")
+        for token in (
+            "OBSERVED_CU_PER_HR = 2.8",
+            "MAX_WALL_HOURS = 1.6",
+            "MAX_WALL_MINUTES = 85",
+            "MAX_CU_BUDGET = 6.5",
+            'HARVEST_BACKEND = "unsloth_l4"',
+            "NUM_REPOS = 36",
+            "PASS_K = 3",
+            "DOWNLOAD_WAIT_SEC = 720",
+            "/content/colab_nb14_bundle.tar.gz",
+            "USE_DRIVE = False",
+            "src.multi_teacher_harvest",
+            "--backend",
+            "--num-repos",
+            "--pass-k",
+            "--temperature",
+            "--max-wall-minutes",
+            "datasets_v2_teacher_harvest",
+            "/content/nb14_teacher_harvest_diamond.tar.gz",
+            "/content/DOWNLOAD_DONE.flag",
+            "[READY_FOR_DOWNLOAD]",
+            "subprocess.Popen",
+        ):
+            self.assertIn(token, nb14_code, f"Missing {token!r} in Notebook 14")
+        self.assertNotIn("src.train_sft_rlvr", nb14_code)
+
+        nb15_code = self._read_code(nb_dir / "15_critic_v2_diamond_and_ext250_gguf_l4.ipynb")
+        for token in (
+            "OBSERVED_CU_PER_HR = 2.8",
+            "MAX_WALL_HOURS = 3.0",
+            "MAX_CU_BUDGET = 8.5",
+            "BATCH_SIZE = 4",
+            "DOWNLOAD_WAIT_SEC = 720",
+            "/content/colab_nb15_bundle.tar.gz",
+            "USE_DRIVE = False",
+            "eval_external_250_manifest.sha256",
+            "eval_external/external_rh_bench_250.jsonl",
+            "role_a_teacher_harvest.jsonl",
+            "--teacher-harvest",
+            "src.critic_v1_1_dataset",
+            "src.train_sft_rlvr",
+            "src.eval_path_a_bakeoff",
+            "--critic-v1-1-adapter",
+            "lora_rsi_critic_v1_1",
+            "gguf_gate_passed",
+            "save_pretrained_gguf",
+            '"q4_k_m"',
+            '"q8_0"',
+            "/content/nb15_critic_v2_reports.tar.gz",
+            "/content/nb15_critic_v2_adapter.tar.gz",
+            "/content/DOWNLOAD_DONE.flag",
+            "[READY_FOR_DOWNLOAD]",
+            "subprocess.Popen",
+        ):
+            self.assertIn(token, nb15_code, f"Missing {token!r} in Notebook 15")
+
+        nb16_code = self._read_code(nb_dir / "16_tech_v2_diamond_rlvr_and_3target_rsi_l4.ipynb")
+        for token in (
+            "OBSERVED_CU_PER_HR = 2.8",
+            "MAX_WALL_HOURS = 3.5",
+            "MAX_CU_BUDGET = 10.5",
+            "BATCH_SIZE = 4",
+            "SFT_EPOCHS = 2",
+            "RLVR_STEPS = 40",
+            "NUM_GENERATIONS = 4",
+            "DOWNLOAD_WAIT_SEC = 720",
+            "/content/colab_nb16_bundle.tar.gz",
+            "USE_DRIVE = False",
+            "role_b_teacher_harvest.jsonl",
+            "--teacher-harvest",
+            "src.role_b_v2_dataset",
+            "src.train_role_b_v2_rlvr",
+            "sft_vs_rlvr_selection.json",
+            "role_b_v2_multiturn_holdout_60.jsonl",
+            "src.eval_role_b_v1_1",
+            "src.eval_path_a_bakeoff",
+            "src.closed_loop_rsi",
+            "micro_repo_template",
+            "json_extractor_target",
+            "timeseries_forecaster_target",
+            "/content/nb16_tech_v2_reports.tar.gz",
+            "/content/nb16_tech_v2_adapter.tar.gz",
+            "/content/DOWNLOAD_DONE.flag",
+            "[READY_FOR_DOWNLOAD]",
+            "subprocess.Popen",
+        ):
+            self.assertIn(token, nb16_code, f"Missing {token!r} in Notebook 16")
 
     @staticmethod
     def _read_code(nb_path: Path) -> str:

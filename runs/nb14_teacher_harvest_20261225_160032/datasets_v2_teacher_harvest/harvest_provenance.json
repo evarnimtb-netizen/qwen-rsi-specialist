@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-25T20:17:24Z",
+  "backend": "unsloth_l4",
+  "teachers": [
+    {
+      "model_id": "unsloth/DeepSeek-R1-Distill-Qwen-32B-bnb-4bit",
+      "license_spdx": "MIT"
+    },
+    {
+      "model_id": "unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit",
+      "license_spdx": "Apache-2.0"
+    },
+    {
+      "model_id": "unsloth/Qwen3-32B-unsloth-bnb-4bit",
+      "license_spdx": "Apache-2.0"
+    }
+  ],
+  "attestation": {
+    "zero_proprietary_scraping": true,
+    "proprietary_blocklist_enforced": true,
+    "sandbox_verified_every_kept_row": true,
+    "commercial_license_clean": true,
+    "zero_eval_overlap_disjoint_repos": true
+  }
+}
